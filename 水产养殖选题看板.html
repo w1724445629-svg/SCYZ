@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>水产动保 · 爆款短视频选题看板 + 一键生成器</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f0f4f8; color: #1e293b; line-height: 1.6;
+}
+
+/* ===== Header ===== */
+.header {
+  background: linear-gradient(135deg, #065f46 0%, #047857 40%, #059669 100%);
+  color: #fff; padding: 32px 40px 20px;
+}
+.header h1 { font-size: 26px; font-weight: 700; letter-spacing: 1px; }
+.header .sub { margin-top: 6px; opacity: .85; font-size: 14px; }
+.header .ref { margin-top: 4px; font-size: 12px; opacity: .6; }
+
+/* ===== GENERATOR PANEL ===== */
+.gen-panel {
+  margin: 24px 40px; background: #fff; border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.08); overflow: hidden;
+}
+.gen-header {
+  background: linear-gradient(135deg, #065f46 0%, #059669 60%, #10b981 100%);
+  color: #fff; padding: 20px 28px; display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+}
+.gen-header h2 { font-size: 20px; font-weight: 700; }
+.gen-header .gen-sub { font-size: 13px; opacity: .85; }
+.gen-body { padding: 24px 28px; }
+
+/* Category Selector Grid */
+.cat-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px;
+}
+.cat-tile {
+  padding: 20px 16px; border-radius: 14px; cursor: pointer;
+  border: 2px solid #e2e8f0; text-align: center;
+  transition: all .25s; user-select: none; position: relative;
+  background: #f8fafc;
+}
+.cat-tile:hover { transform: translateY(-3px); box-shadow: 0 4px 16px rgba(0,0,0,.1); }
+.cat-tile.selected {
+  border-width: 3px; transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(0,0,0,.12);
+}
+.cat-tile.selected::after {
+  content: "✓"; position: absolute; top: 10px; right: 14px;
+  width: 24px; height: 24px; border-radius: 50%;
+  color: #fff; font-size: 14px; font-weight: 700; display: flex;
+  align-items: center; justify-content: center;
+}
+.cat-tile.t1 { border-color: #bfdbfe; }
+.cat-tile.t1:hover { border-color: #3b82f6; background: #eff6ff; }
+.cat-tile.t1.selected { border-color: #2563eb; background: #eff6ff; }
+.cat-tile.t1.selected::after { background: #2563eb; }
+
+.cat-tile.t2 { border-color: #bbf7d0; }
+.cat-tile.t2:hover { border-color: #22c55e; background: #f0fdf4; }
+.cat-tile.t2.selected { border-color: #16a34a; background: #f0fdf4; }
+.cat-tile.t2.selected::after { background: #16a34a; }
+
+.cat-tile.t3 { border-color: #fed7aa; }
+.cat-tile.t3:hover { border-color: #f97316; background: #fff7ed; }
+.cat-tile.t3.selected { border-color: #ea580c; background: #fff7ed; }
+.cat-tile.t3.selected::after { background: #ea580c; }
+
+.cat-tile.t4 { border-color: #ddd6fe; }
+.cat-tile.t4:hover { border-color: #a78bfa; background: #f5f3ff; }
+.cat-tile.t4.selected { border-color: #7c3aed; background: #f5f3ff; }
+.cat-tile.t4.selected::after { background: #7c3aed; }
+
+.cat-tile .cat-icon { font-size: 36px; margin-bottom: 8px; }
+.cat-tile .cat-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.cat-tile .cat-desc { font-size: 12px; color: #64748b; }
+
+/* Generate Button */
+.gen-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.btn-gen {
+  padding: 14px 40px; border: none; border-radius: 30px;
+  font-size: 17px; font-weight: 700; cursor: pointer;
+  color: #fff; background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  box-shadow: 0 4px 16px rgba(5,150,105,.35); transition: all .2s;
+  letter-spacing: 1px;
+}
+.btn-gen:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(5,150,105,.45); }
+.btn-gen:active { transform: scale(.97); }
+.btn-gen:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.btn-refresh {
+  padding: 14px 28px; border: 2px solid #059669; border-radius: 30px;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+  color: #059669; background: #fff; transition: all .2s;
+}
+.btn-refresh:hover { background: #f0fdf4; }
+.btn-mode {
+  padding: 10px 20px; border: 1px solid #cbd5e1; border-radius: 20px;
+  background: #fff; font-size: 13px; cursor: pointer; transition: all .15s;
+}
+.btn-mode:hover, .btn-mode.active { background: #065f46; color: #fff; border-color: #065f46; }
+
+/* ===== RESULT AREA ===== */
+.result-area {
+  margin-top: 24px; display: none;
+}
+.result-area.show { display: block; animation: fadeSlideIn .4s ease; }
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.result-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+.gen-card {
+  background: #fff; border-radius: 14px; border: 1px solid #e2e8f0;
+  overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  transition: transform .2s;
+}
+.gen-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.1); }
+.gen-card-header {
+  padding: 16px 20px 12px; color: #fff; position: relative;
+}
+.gen-card-header .gen-badge {
+  position: absolute; top: 10px; right: 14px; font-size: 11px;
+  padding: 2px 10px; border-radius: 10px; background: rgba(255,255,255,.25);
+  font-weight: 600;
+}
+.gen-card-header .gen-cat { font-size: 12px; opacity: .8; margin-bottom: 4px; }
+.gen-card-header .gen-title { font-size: 15px; font-weight: 700; line-height: 1.4; }
+.gen-card-body { padding: 14px 20px 18px; }
+.gen-card-body .gen-row {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;
+}
+.gen-card-body .gen-label {
+  font-size: 11px; color: #94a3b8; margin-bottom: 2px;
+}
+.gen-card-body .gen-pain {
+  font-size: 12px; color: #64748b; margin-bottom: 10px;
+  line-height: 1.5;
+}
+.gen-card-body .gen-script {
+  font-size: 11px; color: #475569; background: #f8fafc;
+  padding: 10px 12px; border-radius: 8px; border: 1px dashed #cbd5e1;
+  line-height: 1.5; max-height: 100px; overflow-y: auto;
+}
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.tag-tpl { background: #fef3c7; color: #92400e; }
+.tag-cta { background: #dcfce7; color: #166534; }
+.tag-dur { background: #e0f2fe; color: #0369a1; }
+.tag-season { background: #fee2e2; color: #991b1b; }
+.hook-chip {
+  padding: 2px 8px; border-radius: 4px; font-size: 10px;
+  border: 1px solid #cbd5e1; background: #f8fafc; color: #475569;
+}
+.hook-chip.core { border-color: #f59e0b; background: #fffbeb; color: #92400e; font-weight: 600; }
+
+/* ===== Stats Row ===== */
+.stats-row {
+  display: flex; gap: 16px; padding: 20px 40px;
+  background: #fff; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap;
+}
+.stat-card {
+  flex: 1; min-width: 140px; text-align: center; padding: 16px 12px;
+  border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0;
+}
+.stat-card .num { font-size: 28px; font-weight: 800; }
+.stat-card .label { font-size: 12px; color: #64748b; margin-top: 2px; }
+.s1 .num { color: #2563eb; } .s2 .num { color: #16a34a; }
+.s3 .num { color: #ea580c; } .s4 .num { color: #7c3aed; }
+.stat-card.gen-stat { background: #ecfdf5; border-color: #6ee7b7; }
+.stat-card.gen-stat .num { color: #059669; }
+
+/* ===== Tabs ===== */
+.tab-bar {
+  display: flex; gap: 0; padding: 0 40px; background: #fff;
+  border-bottom: 2px solid #e2e8f0; overflow-x: auto;
+}
+.tab-btn {
+  padding: 14px 24px; border: none; background: none;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+  color: #64748b; border-bottom: 3px solid transparent;
+  white-space: nowrap; transition: all .2s;
+}
+.tab-btn:hover { color: #065f46; background: #ecfdf5; }
+.tab-btn.active { color: #065f46; border-bottom-color: #059669; }
+.tab-btn .badge {
+  display: inline-block; margin-left: 6px; padding: 1px 8px;
+  border-radius: 10px; font-size: 11px; font-weight: 500; vertical-align: middle;
+}
+
+/* ===== Main Content ===== */
+.main { padding: 24px 40px 40px; }
+
+/* Toolbar */
+.toolbar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+.search-box {
+  flex: 1; min-width: 200px; padding: 10px 16px;
+  border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none;
+}
+.search-box:focus { border-color: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,.15); }
+.filter-chip {
+  padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 20px;
+  background: #fff; font-size: 13px; cursor: pointer; transition: all .2s; white-space: nowrap;
+}
+.filter-chip:hover, .filter-chip.active { background: #065f46; color: #fff; border-color: #065f46; }
+
+/* ===== Lead Capture Panel ===== */
+.lead-panel {
+  margin: 0 40px 24px; background: #fff; border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.08); overflow: hidden;
+}
+.lead-header {
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 60%, #60a5fa 100%);
+  color: #fff; padding: 16px 28px; display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer;
+}
+.lead-header h2 { font-size: 18px; font-weight: 700; }
+.lead-header .lead-arrow { font-size: 18px; transition: transform .3s; }
+.lead-panel.open .lead-arrow { transform: rotate(180deg); }
+.lead-body { padding: 0 28px; max-height: 0; overflow: hidden; transition: max-height .3s, padding .3s; }
+.lead-panel.open .lead-body { max-height: 1600px; padding: 20px 28px; }
+.lead-tabs { display: flex; gap: 0; border-bottom: 2px solid #e2e8f0; margin-bottom: 16px; }
+.lead-tab {
+  padding: 10px 20px; border: none; background: none; font-size: 13px; font-weight: 600;
+  cursor: pointer; color: #64748b; border-bottom: 2px solid transparent; margin-bottom: -2px;
+}
+.lead-tab:hover { color: #1e40af; }
+.lead-tab.active { color: #1e40af; border-bottom-color: #3b82f6; }
+.lead-content { display: none; }
+.lead-content.active { display: block; }
+.script-card {
+  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+  padding: 14px 18px; margin-bottom: 10px; position: relative;
+}
+.script-card .script-type {
+  display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px;
+  font-weight: 700; margin-bottom: 6px;
+}
+.script-card .script-type.dy { background: #fef3c7; color: #92400e; }
+.script-card .script-type.wx { background: #dcfce7; color: #166534; }
+.script-card .script-type.both { background: #ede9fe; color: #6b21a8; }
+.script-card .script-text { font-size: 13px; color: #334155; line-height: 1.6; }
+.script-card .btn-copy {
+  position: absolute; top: 12px; right: 14px; padding: 4px 12px;
+  border: 1px solid #cbd5e1; border-radius: 6px; background: #fff;
+  font-size: 11px; cursor: pointer; color: #64748b; transition: all .15s;
+}
+.script-card .btn-copy:hover { background: #1e40af; color: #fff; border-color: #1e40af; }
+.script-card .btn-copy.copied { background: #16a34a; color: #fff; border-color: #16a34a; }
+
+@media (max-width: 768px) {
+  .lead-panel { margin: 0 16px 16px; }
+}
+
+/* Section Info */
+.section-info {
+  background: #fff; border-radius: 12px; padding: 20px 24px; margin-bottom: 20px;
+  border-left: 4px solid #059669; box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+.section-info h3 { font-size: 18px; margin-bottom: 4px; }
+.section-info p { font-size: 13px; color: #64748b; }
+.section-info .hook-tags { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+.section-info .hook-tags span {
+  padding: 3px 10px; background: #ecfdf5; color: #065f46;
+  border-radius: 12px; font-size: 12px; font-weight: 500;
+}
+
+/* Topic Grid */
+.topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.topic-card {
+  background: #fff; border-radius: 12px; padding: 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06); border: 1px solid #e2e8f0;
+  transition: transform .2s, box-shadow .2s; position: relative; overflow: hidden;
+}
+.topic-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,.1); }
+.topic-card .card-accent { position: absolute; top: 0; left: 0; width: 100%; height: 4px; }
+.topic-card .card-num {
+  position: absolute; top: 12px; right: 14px; font-size: 26px;
+  font-weight: 900; opacity: .08;
+}
+.topic-card .card-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; line-height: 1.4; padding-right: 40px; }
+.topic-card .card-pain { font-size: 13px; color: #64748b; margin-bottom: 12px; }
+.topic-card .meta-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.topic-card .hook-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.topic-card .data-ref { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+.tag-type { background: #ede9fe; color: #6b21a8; }
+
+/* Methodology & Reference */
+.method-panel {
+  background: #fff; border-radius: 12px; padding: 24px; margin-bottom: 24px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+.method-panel h3 { font-size: 16px; margin-bottom: 12px; color: #065f46; }
+.method-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.method-item {
+  padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px;
+  font-size: 13px; background: #f8fafc;
+}
+.method-item strong { display: block; color: #065f46; margin-bottom: 4px; }
+.ref-panel {
+  background: #fff; border-radius: 12px; padding: 20px 24px; margin-bottom: 24px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06); display: flex; gap: 24px; flex-wrap: wrap;
+}
+.ref-col { flex: 1; min-width: 240px; }
+.ref-col h4 { font-size: 15px; color: #065f46; margin-bottom: 8px; }
+.ref-col ul { list-style: none; font-size: 13px; color: #475569; }
+.ref-col li { padding: 4px 0; position: relative; padding-left: 16px; }
+.ref-col li::before { content: "·"; position: absolute; left: 0; font-weight: 700; color: #059669; }
+
+/* Tab content */
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.empty-state { text-align: center; padding: 60px 20px; color: #94a3b8; }
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+
+@media (max-width: 768px) {
+  .header, .stats-row, .tab-bar, .main { padding-left: 16px; padding-right: 16px; }
+  .gen-panel { margin: 16px; }
+  .cat-grid { grid-template-columns: repeat(2, 1fr); }
+  .result-grid { grid-template-columns: 1fr; }
+  .topic-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<div class="header">
+  <h1>水产动保 · 爆款短视频选题看板</h1>
+  <div class="sub">基于薛辉短视频方法论 | 9段式叙事结构 + 4核心钩子 + 6辅助钩子 | 专为水产动保（调水/改底/消毒/营养/病害）量身打造</div>
+</div>
+
+<!-- ===== GENERATOR PANEL ===== -->
+<div class="gen-panel" id="generator">
+  <div class="gen-header">
+    <div>
+      <h2>🎲 一键选题摇号机</h2>
+      <div class="gen-sub">点选板块 → 点击生成 → 3条爆款选题即出（含脚本框架）</div>
+    </div>
+  </div>
+  <div class="gen-body">
+    <div class="cat-grid" id="catGrid">
+      <div class="cat-tile t1 selected" data-cat="qa" onclick="toggleCat(this)">
+        <div class="cat-icon">🔵</div>
+        <div class="cat-name">知识快问快答</div>
+      </div>
+      <div class="cat-tile t2 selected" data-cat="visit" onclick="toggleCat(this)">
+        <div class="cat-icon">🟢</div>
+        <div class="cat-name">养殖户拜访</div>
+      </div>
+      <div class="cat-tile t3 selected" data-cat="price" onclick="toggleCat(this)">
+        <div class="cat-icon">🟠</div>
+        <div class="cat-name">行情价格分析</div>
+      </div>
+      <div class="cat-tile t4 selected" data-cat="trend" onclick="toggleCat(this)">
+        <div class="cat-icon">🟣</div>
+        <div class="cat-name">行业人士解读</div>
+      </div>
+    </div>
+    <div class="gen-actions">
+      <button class="btn-gen" id="btnGen" onclick="generateTopics()">🎲 一键生成 3 条选题</button>
+      <button class="btn-refresh" id="btnRefresh" onclick="generateTopics()" style="display:none;">🔄 换一批</button>
+    </div>
+    <div class="result-area" id="resultArea"></div>
+    <div class="stats-row" style="margin:20px 0 0;padding:0;border:none;">
+      <div class="stat-card gen-stat"><div class="num" id="genCount">0</div><div class="label">今日已生成选题</div></div>
+      <div class="stat-card s1"><div class="num">50</div><div class="label">知识快问快答题库</div></div>
+      <div class="stat-card s2"><div class="num">50</div><div class="label">养殖户拜访题库</div></div>
+      <div class="stat-card s3"><div class="num">50</div><div class="label">行情分析题库</div></div>
+      <div class="stat-card s4"><div class="num">50</div><div class="label">行业解读题库</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 留资话术看板 ===== -->
+<div class="lead-panel open" id="leadPanel">
+  <div class="lead-header" onclick="document.getElementById('leadPanel').classList.toggle('open')">
+    <h2>💬 抖音 & 视频号 · 留资话术工具箱</h2>
+    <span class="lead-arrow">▼</span>
+  </div>
+  <div class="lead-body">
+    <div class="lead-tabs">
+      <button class="lead-tab active" onclick="switchLeadTab(this,'lead1')">评论区留资</button>
+      <button class="lead-tab" onclick="switchLeadTab(this,'lead2')">私信留资</button>
+      <button class="lead-tab" onclick="switchLeadTab(this,'lead3')">主页/简介优化</button>
+      <button class="lead-tab" onclick="switchLeadTab(this,'lead4')">直播留资</button>
+    </div>
+    <div class="lead-content active" id="lead1"></div>
+    <div class="lead-content" id="lead2"></div>
+    <div class="lead-content" id="lead3"></div>
+    <div class="lead-content" id="lead4"></div>
+  </div>
+</div>
+
+<!-- ===== Tab Bar ===== -->
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="tab1">🔵 知识快问快答<span class="badge" style="background:#dbeafe;color:#1d4ed8;">50条</span></button>
+  <button class="tab-btn" data-tab="tab2">🟢 养殖户拜访<span class="badge" style="background:#dcfce7;color:#15803d;">50条</span></button>
+  <button class="tab-btn" data-tab="tab3">🟠 行情价格分析<span class="badge" style="background:#ffedd5;color:#c2410c;">50条</span></button>
+  <button class="tab-btn" data-tab="tab4">🟣 行业人士解读<span class="badge" style="background:#ede9fe;color:#6d28d9;">50条</span></button>
+</div>
+
+<!-- ===== Main Content ===== -->
+<div class="main">
+
+<!-- ===== TAB 1: 知识快问快答 ===== -->
+<div class="tab-content active" id="tab1">
+<div class="section-info" style="border-left-color:#2563eb;">
+  <h3>板块一：水产养殖知识快问快答</h3>
+  <p>定位：30-45秒快速问答 | 模板A(痛点揭秘型)为主 | 专攻水质/底质/消毒/解毒/补钙/护肠 | 建立专业信任</p>
+  <div class="hook-tags"><span>核心钩子：反常识揭示 + 身份标签 + 口语自我纠正</span><span>辅助钩子：权威数据 + 损失厌恶</span><span>CTA：互动型为主</span></div>
+</div>
+<div class="toolbar">
+  <input class="search-box" id="search1" placeholder="搜索选题关键词..." oninput="filterCards('tab1')">
+  <span class="filter-chip active" onclick="filterByType(this,'all','tab1')">全部</span>
+</div>
+<div class="topic-grid" id="grid1"></div>
+</div>
+
+<!-- ===== TAB 2: 养殖户拜访 ===== -->
+<div class="tab-content" id="tab2">
+<div class="section-info" style="border-left-color:#16a34a;">
+  <h3>板块二：水产养殖户拜访</h3>
+  <p>定位：45-60秒实拍+口播 | 模板C(身份共鸣型)为主 | 真实感+信任建立 | 突出动保产品的塘口使用效果</p>
+  <div class="hook-tags"><span>核心钩子：身份标签 + 复购声明 + 场景冲突</span><span>辅助钩子：同行对比 + 口语自我纠正</span><span>CTA：互动型/咨询型</span></div>
+</div>
+<div class="toolbar">
+  <input class="search-box" id="search2" placeholder="搜索选题关键词..." oninput="filterCards('tab2')">
+  <span class="filter-chip active" onclick="filterByType(this,'all','tab2')">全部</span>
+</div>
+<div class="topic-grid" id="grid2"></div>
+</div>
+
+<!-- ===== TAB 3: 行情价格分析 ===== -->
+<div class="tab-content" id="tab3">
+<div class="section-info" style="border-left-color:#ea580c;">
+  <h3>板块三：水产行情价格分析</h3>
+  <p>定位：45-60秒数据分析 | 模板B(算账对比型)为主 | 精准流量+高转化 | 突出动保ROI精算 | 纯动保视角</p>
+  <div class="hook-tags"><span>核心钩子：损失厌恶 + 价格悬念 + 反常识揭示</span><span>辅助钩子：权威数据 + 同行对比</span><span>CTA：互动型/悬念型</span></div>
+</div>
+<div class="toolbar">
+  <input class="search-box" id="search3" placeholder="搜索选题关键词..." oninput="filterCards('tab3')">
+  <span class="filter-chip active" onclick="filterByType(this,'all','tab3')">全部</span>
+</div>
+<div class="topic-grid" id="grid3"></div>
+</div>
+
+<!-- ===== TAB 4: 行业人士解读 ===== -->
+<div class="tab-content" id="tab4">
+<div class="section-info" style="border-left-color:#7c3aed;">
+  <h3>板块四：行业人士对水产养殖行情的解读</h3>
+  <p>定位：60秒深度解读 | 模板A(痛点揭秘) + 模板B(算账对比) | 行业权威+前瞻视野 | 突出动保行业趋势</p>
+  <div class="hook-tags"><span>核心钩子：权威数据 + 反常识揭示 + 身份标签</span><span>辅助钩子：损失厌恶 + 同行对比 + 悬念留白</span><span>CTA：悬念型/互动型</span></div>
+</div>
+<div class="toolbar">
+  <input class="search-box" id="search4" placeholder="搜索选题关键词..." oninput="filterCards('tab4')">
+  <span class="filter-chip active" onclick="filterByType(this,'all','tab4')">全部</span>
+</div>
+<div class="topic-grid" id="grid4"></div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ===== DATA: 已有选题库 =====
+const topics = {
+  tab1: [
+    {n:1,title:"高温天鱼虾不吃食？不是不饿——是溶氧不够",pain:"水温超32℃溶氧急剧下降，鱼虾处于缺氧应激。这时该用增氧+抗应激产品，喂再多也没用",tpl:"模板A",cta:"互动型",type:"水质",dur:"30-45秒",hooks:[{t:"反常识揭示",c:1},{t:"口语自我纠正",c:1},{t:"身份标签",c:1}],data:"农业部推广站：溶氧>5mg/L安全线",season:""},
+    {n:2,title:"氨氮超标三步紧急处理法——90%的人第一步就做错了",pain:"氨氮>0.6mg/L鱼开始拒食，超1.0出现中毒。先用解毒剂还是先换水？顺序搞反了反而加重",tpl:"模板A",cta:"互动型",type:"水质",dur:"40-50秒",hooks:[{t:"反常识揭示",c:1},{t:"损失厌恶",c:0},{t:"身份标签",c:1}],data:"农业部水产养殖技术推广站",season:"夏季高发"},
+    {n:3,title:"鱼苗下塘成活率不到70%？这3步预处理漏一不可",pain:"放苗前不试水、不消毒、不分级的后果：成活率腰斩。动保产品用在前，比事后用药省10倍",tpl:"模板A",cta:"咨询型",type:"动保",dur:"45-55秒",hooks:[{t:"身份标签",c:1},{t:"损失厌恶",c:0},{t:"口语自我纠正",c:1}],data:"水产技术服务站实测",season:""},
+    {n:4,title:"鱼虾长得慢不是品种问题——是水质在拖后腿",pain:"同样的苗种同样的塘，别人亩产高你30%。差距不在养殖技术——在水质管理和动保方案上",tpl:"模板B",cta:"互动型",type:"水质",dur:"50-60秒",hooks:[{t:"反常识揭示",c:1},{t:"价格悬念",c:1},{t:"权威数据",c:0}],data:"水质对生长性能影响研究",season:""},
+    {n:5,title:"增氧产品颗粒氧和粉剂氧用哪个？多数人用错了",pain:"颗粒氧沉底慢释适合底层增氧，粉剂氧速溶适合急救。用错类型费钱不说，关键溶氧没上去",tpl:"模板A",cta:"互动型",type:"增氧",dur:"30-45秒",hooks:[{t:"反常识揭示",c:1},{t:"口语自我纠正",c:1}],data:"农业部水产养殖技术推广站",season:""},
+    {n:6,title:"「养鱼先养水」——溶氧低于3，动保产品的效果都打折",pain:"溶氧<3mg/L时鱼虾消化酶活性下降50%，这时候用什么保健产品都吸收不了。增氧是第一前提",tpl:"模板A",cta:"互动型",type:"水质",dur:"40-50秒",hooks:[{t:"反常识揭示",c:1},{t:"权威数据",c:0},{t:"身份标签",c:1}],data:"农业部yyj.moa.gov.cn",season:""},
+    {n:7,title:"蓝藻爆发不是「运气差」——前期这3个信号被忽略了",pain:"蓝藻爆发前2周透明度、pH波动已有征兆。等到水面绿了再用杀藻剂，代价大得多，还要解毒",tpl:"模板A",cta:"互动型",type:"改底",dur:"45-55秒",hooks:[{t:"反常识揭示",c:1},{t:"损失厌恶",c:0}],data:"水产技术服务站",season:"夏季高发"},
+    {n:8,title:"小龙虾蜕壳期补钙补错了——不是所有钙都一样",pain:"蜕壳期虾最脆弱，但离子钙和分子钙吸收率差3倍。补钙产品选不对，新壳硬度不够死亡率翻倍",tpl:"模板A",cta:"互动型",type:"动保",dur:"30-45秒",hooks:[{t:"反常识揭示",c:1},{t:"身份标签",c:1}],data:"动保产品对比实测",season:"春季"},
+    {n:9,title:"鱼虾不吃食先别急着换东西——排查这4个水质原因",pain:"不吃食80%是水质或肠道问题。先测溶氧→氨氮→亚硝酸盐→pH，四步排查法比盲目换产品有效",tpl:"模板A",cta:"互动型",type:"水质",dur:"30-45秒",hooks:[{t:"反常识揭示",c:1},{t:"口语自我纠正",c:1},{t:"权威数据",c:0}],data:"养殖问题排查标准流程",season:""},
+    {n:10,title:"对虾白便病怎么防？关键拼的是前7天动保管理",pain:"白便一旦出现死亡率达80%。但前期稳水+肠道保健做足，发病率可压到10%以下",tpl:"模板A",cta:"咨询型",type:"病害",dur:"50-60秒",hooks:[{t:"损失厌恶",c:0},{t:"反常识揭示",c:1},{t:"同行对比",c:0}],data:"海大控弧壮虾模式",season:"夏季高发"},
+    {n:11,title:"越冬后鱼大量死亡——祸根在入冬前就已埋下",pain:"越冬前不调水、不改底、不消毒——开春冰化，缺氧+病菌一起爆发。越冬动保方案要做足三个环节",tpl:"模板A",cta:"悬念型",type:"动保",dur:"45-55秒",hooks:[{t:"损失厌恶",c:0},{t:"身份标签",c:1}],data:"农业部水产推广站",season:"冬春交替"},
+    {n:12,title:"pH早晚波动超过1——水质已在报警",pain:"pH剧烈波动→藻相失衡→鱼虾长期应激→免疫力下降→病害爆发。调水稳水产品该上了",tpl:"模板A",cta:"互动型",type:"水质",dur:"30-45秒",hooks:[{t:"反常识揭示",c:1},{t:"损失厌恶",c:0}],data:"水产养殖水质标准",season:""},
+    {n:13,title:"消毒剂怎么选？碘制剂二氧化氯过硫酸氢钾——一篇讲清楚",pain:"不同消毒剂杀菌谱不同、刺激性不同、适用场景不同。用错了不仅无效，还伤鱼虾、破坏水体",tpl:"模板B",cta:"互动型",type:"消毒",dur:"50-60秒",hooks:[{t:"价格悬念",c:1},{t:"反常识揭示",c:1},{t:"权威数据",c:0}],data:"水产消毒剂使用规范",season:""},
+    {n:14,title:"亚硝酸盐中毒还是缺氧？3秒教你区分——用错药更危险",pain:"症状极像，处理方向完全相反。解毒产品用不对，鱼死得更快",tpl:"模板D",cta:"悬念型",type:"病害",dur:"30-40秒",hooks:[{t:"反常识揭示",c:1},{t:"身份标签",c:1}],data:"水产病害防控手册",season:""},
+    {n:15,title:"改底不是越勤越好——多久改一次要看这3个信号",pain:"底泥发黑、冒泡、有臭味才改已经晚了。预防性改底成本只有补救的1/5，关键是看准时机",tpl:"模板A",cta:"互动型",type:"改底",dur:"40-50秒",hooks:[{t:"反常识揭示",c:1},{t:"口语自我纠正",c:1},{t:"损失厌恶",c:0}],data:"底质改良技术规范",season:""},
+  ],
+  tab2: [
+    {n:1,title:"拜访300亩草鱼养殖大户：成活率95%的秘诀全在动保方案",pain:"同样条件，他亩产3000斤成活率95%。不是运气——调水+改底+护肠+消毒四个环节环环到位",tpl:"模板C",cta:"互动型",type:"案例",dur:"55-60秒",hooks:[{t:"身份标签",c:1},{t:"同行对比",c:0},{t:"复购声明",c:1}],data:"塘口实测数据",season:"",style:"海大型"},
+    {n:2,title:"养了8年对虾的老王，为什么今年全部改模式？",pain:"土塘亩产800斤天花板。换小棚+动保方案升级后，亩产翻倍。关键是弧菌防控和稳水方案",tpl:"模板C",cta:"咨询型",type:"故事",dur:"50-60秒",hooks:[{t:"场景冲突",c:1},{t:"复购声明",c:1},{t:"口语自我纠正",c:1}],data:"真实案例",season:"",style:"海大型"},
+    {n:3,title:"亏30万到赚50万——他只改了一个习惯",pain:"翻塘亏30万后，他养成了一个习惯：每周测水质+定期改底+按需消毒。三年没再出大事",tpl:"模板C",cta:"互动型",type:"故事",dur:"55-60秒",hooks:[{t:"身份标签",c:1},{t:"场景冲突",c:1},{t:"复购声明",c:1}],data:"养殖户采访",season:"",style:"纪录片式"},
+    {n:4,title:"精养vs粗养同塘对比：动保投入的差距就是产量的差距",pain:"同一水源、同批苗，精养塘动保投入多800/亩，产量是粗养的3倍——调水改底的钱花得值",tpl:"模板C",cta:"悬念型",type:"对比",dur:"45-55秒",hooks:[{t:"身份标签",c:1},{t:"场景冲突",c:1},{t:"同行对比",c:0}],data:"华经产业研究院",season:"",style:"通威型"},
+    {n:5,title:"95后新手第一年就赚钱——他踩对了哪3个动保时间点？",pain:"放苗前消毒→养殖中期调水改底→出塘前体质保健。三个节点用对动保产品，新手也能稳赚",tpl:"模板C",cta:"互动型",type:"故事",dur:"50-60秒",hooks:[{t:"身份标签",c:1},{t:"反常识揭示",c:1},{t:"口语自我纠正",c:1}],data:"养殖户采访",season:"",style:"人物故事"},
+    {n:6,title:"100亩塘老板坦白：动保用对时机，比用贵的管用",pain:"一年动保花5万 vs 2万，效果差不多？不是产品问题——是用药时机和搭配方案没对",tpl:"模板C",cta:"咨询型",type:"诊断",dur:"50-60秒",hooks:[{t:"反常识揭示",c:1},{t:"价格悬念",c:1},{t:"口语自我纠正",c:1}],data:"技术服务案例",season:"",style:"海大型"},
+    {n:7,title:"两口相邻塘，为什么产量差了一倍？答案在塘底",pain:"同样的苗、同样的水——一口3500斤，一口不到1800。差距全在底质管理和定期改底产品使用上",tpl:"模板C",cta:"互动型",type:"对比",dur:"55-60秒",hooks:[{t:"反常识揭示",c:1},{t:"场景冲突",c:1},{t:"同行对比",c:0}],data:"塘口实测对比",season:"",style:"通威型"},
+    {n:8,title:"现场诊断：鱼不吃食游边浮头——撬开塘底才知道真相",pain:"水面看着没事，底泥发黑发臭、硫化氢超标。不撬底泥检查，永远不知道改底产品什么时候该上",tpl:"模板C",cta:"咨询型",type:"诊断",dur:"45-55秒",hooks:[{t:"场景冲突",c:1},{t:"口语自我纠正",c:1},{t:"反常识揭示",c:1}],data:"技术服务站检测流程",season:"",style:"海大型"},
+    {n:9,title:"20年老师傅的水质经：不是凭感觉是「看」出来的",pain:"看水色、看鱼虾活动、看藻相、看天气——4个信号告诉他什么时候该调水、该改底、该消毒",tpl:"模板C",cta:"互动型",type:"故事",dur:"50-60秒",hooks:[{t:"身份标签",c:1},{t:"反常识揭示",c:1},{t:"口语自我纠正",c:1}],data:"一线经验总结",season:"",style:"人物故事"},
+    {n:10,title:"「动保实测」：同样的塘用了vs没用动保方案，差距有多大？",pain:"两口条件相同的塘，一口按方案用动保、一口凭感觉用。30天后产量、规格、成活率全面对比",tpl:"模板C",cta:"互动型",type:"对比",dur:"40-50秒",hooks:[{t:"复购声明",c:1},{t:"场景冲突",c:1},{t:"同行对比",c:0}],data:"塘口对比实测数据",season:"",style:"通威型"},
+  ],
+  tab3: [
+    {n:1,title:"本周草鱼塘头价：鱼价在涨，你的动保投入跟上了吗？",pain:"鱼价5块/斤和8块/斤，动保投入的逻辑完全不一样。高价期省动保=主动放弃利润",tpl:"模板B",cta:"互动型",type:"价格",dur:"45-55秒",hooks:[{t:"损失厌恶",c:0},{t:"价格悬念",c:1},{t:"身份标签",c:1}],data:"各地塘头价实时行情",season:""},
+    {n:2,title:"动保原料价格波动——今年调水改底产品会涨价吗？",pain:"主要动保原料价格走势+供需关系。现在囤货还是观望？看完这组数据你就懂了",tpl:"模板B",cta:"悬念型",type:"成本",dur:"50-60秒",hooks:[{t:"价格悬念",c:1},{t:"损失厌恶",c:0},{t:"权威数据",c:0}],data:"兽药原料价格指数",season:""},
+    {n:3,title:"对虾塘头价跌破成本——不卖亏、卖也亏，怎么办？",pain:"虾价跌到比养殖成本还低。但控制住弧菌和肝胰腺健康，体质好的虾才有资格等价格回升",tpl:"模板B",cta:"咨询型",type:"ROI",dur:"50-60秒",hooks:[{t:"损失厌恶",c:0},{t:"价格悬念",c:1},{t:"反常识揭示",c:1}],data:"全国对虾塘头价",season:""},
+    {n:4,title:"罗非鱼出口回暖，下半年动保策略要不要调整？",pain:"出口订单连增3个月鱼价有望回升。鱼价涨=养殖密度可以提高=动保方案必须跟上节奏",tpl:"模板B",cta:"悬念型",type:"供需",dur:"50-60秒",hooks:[{t:"权威数据",c:0},{t:"反常识揭示",c:1},{t:"价格悬念",c:1}],data:"海关进出口数据",season:"下半年"},
+    {n:5,title:"养殖成本涨了，动保是砍还是加？算完这笔账你就懂了",pain:"总成本在涨，很多人第一反应砍动保。但砍了动保→水质恶化→病害增加→最终花得更多",tpl:"模板B",cta:"互动型",type:"ROI",dur:"50-60秒",hooks:[{t:"损失厌恶",c:0},{t:"价格悬念",c:1},{t:"反常识揭示",c:1}],data:"养殖投入产出对比",season:""},
+    {n:6,title:"养一亩草鱼精细算账：动保花多少才合理？",pain:"塘租+苗种+动保+电费+人工——动保通常占5-8%，但省动保的塘总成本反而高出10-15%",tpl:"模板B",cta:"互动型",type:"ROI",dur:"55-60秒",hooks:[{t:"价格悬念",c:1},{t:"身份标签",c:1},{t:"权威数据",c:0}],data:"养殖成本精算模型",season:""},
+    {n:7,title:"小龙虾价格「过山车」——把握出塘时机多赚30%",pain:"一天一斤差3块，1000斤就是3000块。关键时刻体质好才能等高价——动保预防的价值就在这里",tpl:"模板B",cta:"悬念型",type:"价格",dur:"45-55秒",hooks:[{t:"损失厌恶",c:0},{t:"价格悬念",c:1},{t:"同行对比",c:0}],data:"批发价日监测",season:"夏季"},
+    {n:8,title:"动保用得好，省下来的比花出去的多——实测数据来了",pain:"某塘口动保投入800/亩，总成本反而比不用的塘低——因为病害少、成活率高、规格整齐",tpl:"模板B",cta:"互动型",type:"ROI",dur:"50-60秒",hooks:[{t:"价格悬念",c:1},{t:"权威数据",c:0},{t:"反常识揭示",c:1}],data:"养殖投入产出实测",season:""},
+    {n:9,title:"年底鱼价预测：体质好的鱼才有压塘等涨价的资格",pain:"压塘有风险——但如果动保做足鱼体质好，就有底气等高价。体质差的鱼压一天亏一天",tpl:"模板B",cta:"互动型",type:"价格",dur:"55-60秒",hooks:[{t:"价格悬念",c:1},{t:"损失厌恶",c:0},{t:"反常识揭示",c:1}],data:"年末行情分析",season:"年底"},
+    {n:10,title:"动保成本今年会不会涨？原料走势+政策双重分析",pain:"主要动保原料价格趋势+禁抗政策影响。涨跌预判+全年动保预算规划一次性讲清楚",tpl:"模板B",cta:"互动型",type:"ROI",dur:"45-55秒",hooks:[{t:"价格悬念",c:1},{t:"权威数据",c:0},{t:"身份标签",c:1}],data:"兽药原料价格指数/农业部政策",season:""},
+  ],
+  tab4: [
+    {n:1,title:"水产养殖面积连降3年但产量持平——单产提升背后是动保升级",pain:"面积减少产量不变=单产提升。谁能跟上精细化管理+动保方案升级，谁就能活下来",tpl:"模板A",cta:"互动型",type:"政策",dur:"55-60秒",hooks:[{t:"权威数据",c:0},{t:"反常识揭示",c:1},{t:"身份标签",c:1}],data:"农业农村部渔业渔政管理局",season:""},
+    {n:2,title:"2026下半年三大趋势：动保「减抗不减效」是核心命题",pain:"工厂化加速+特水替代普水+动保绿色化——三个趋势都指向同一个方向：精准用药",tpl:"模板A",cta:"悬念型",type:"动保趋势",dur:"55-60秒",hooks:[{t:"权威数据",c:0},{t:"反常识揭示",c:1},{t:"损失厌恶",c:0}],data:"行业趋势研究报告",season:"下半年"},
+    {n:3,title:"禁抗令后，水产动保行业正在洗牌——你的供应商选对了吗？",pain:"抗生素不能用→替代方案需求爆发→一批不合格企业被淘汰。选动保供应商要看这三点",tpl:"模板A",cta:"互动型",type:"动保趋势",dur:"55-60秒",hooks:[{t:"权威数据",c:0},{t:"反常识揭示",c:1},{t:"损失厌恶",c:0}],data:"农业部禁抗政策",season:""},
+    {n:4,title:"智慧渔业来了——自动溶氧监测+AI诊断，传统动保怎么配合？",pain:"在线监测让溶氧数据实时可见，但数据≠方案。动保产品需要从「经验型」变为「数据驱动型」",tpl:"模板A",cta:"互动型",type:"技术",dur:"55-60秒",hooks:[{t:"反常识揭示",c:1},{t:"身份标签",c:1},{t:"同行对比",c:0}],data:"智慧渔业报告",season:"",style:"通威型"},
+    {n:5,title:"加州鲈、鳜鱼、黑鱼——特种水产的动保门槛高在哪？",pain:"普水利润薄、特水利润高但病害风险大。特种鱼的动保方案和普水完全不一样",tpl:"模板B",cta:"咨询型",type:"动保趋势",dur:"55-60秒",hooks:[{t:"价格悬念",c:1},{t:"损失厌恶",c:0},{t:"同行对比",c:0}],data:"特种水产养殖报告",season:""},
+    {n:6,title:"为什么今年鱼价波动这么大？三个底层原因",pain:"供需+季节+进口——看透这三点就不慌。波动环境中，降低养殖风险靠的就是动保预防",tpl:"模板A",cta:"互动型",type:"市场",dur:"55-60秒",hooks:[{t:"反常识揭示",c:1},{t:"权威数据",c:0},{t:"身份标签",c:1}],data:"渔业经济分析报告",season:""},
+    {n:7,title:"动保行业「马太效应」加剧——大厂越大、小厂消失，养殖户怎么选？",pain:"行业洗牌加速：有研发实力和田间服务能力的动保企业胜出。选供应商不能只看价格",tpl:"模板B",cta:"互动型",type:"动保趋势",dur:"55-60秒",hooks:[{t:"损失厌恶",c:0},{t:"价格悬念",c:1},{t:"权威数据",c:0}],data:"动保行业分析报告",season:"",style:"海大型"},
+    {n:8,title:"环保政策收紧≠养殖不能干了——看懂政策找到出路",pain:"尾水排放标准提升→倒逼水质管理升级→调水改底类动保需求增加。早做的人反而有优势",tpl:"模板A",cta:"互动型",type:"政策",dur:"55-60秒",hooks:[{t:"反常识揭示",c:1},{t:"损失厌恶",c:0},{t:"身份标签",c:1}],data:"环保政策解读",season:""},
+    {n:9,title:"从海大通威年报看方向：动保是养殖精细化的核心抓手",pain:"两龙头年报同一指向——规模降成本、精细提效益。动保产品是「精细化」落地的执行工具",tpl:"模板B",cta:"互动型",type:"动保趋势",dur:"55-60秒",hooks:[{t:"权威数据",c:0},{t:"同行对比",c:0},{t:"价格悬念",c:1}],data:"海大/通威年报",season:"",style:"海大型+通威型"},
+    {n:10,title:"进口水产品冲击——国产活鲜+无抗养殖才是出路",pain:"进口冻品价格低。但活鲜、特色品种、无抗养殖——这些进口做不到。无抗=动保方案升级",tpl:"模板A",cta:"互动型",type:"市场",dur:"50-60秒",hooks:[{t:"反常识揭示",c:1},{t:"身份标签",c:1},{t:"损失厌恶",c:0}],data:"海关进口/消费趋势",season:""},
+  ]
+};
+
+// ===== GENERATOR LOGIC =====
+let genCount = 0;
+
+// Topic seed pools for each category
+const seeds = {
+  qa: {
+    titles: [
+      "[问题]？不是你想的那样——是[真相]出了问题",
+      "为什么你[操作]没效果？因为[误区]",
+      "[数字]%的养殖户都不知道——[知识点]比你想象的更重要",
+      "[品种]出现[症状]怎么办？3步解决，第1步最关键",
+      "同样的[产品]，为什么别人用了有效你没用？差在这一步",
+      "[季节]季[品种]养殖最大的坑：不是[误区A]是[误区B]",
+      "动保产品不是越贵越好——[品类]这样选才对",
+      "[指标]高了怎么办？老手和新手的处理方式完全不一样",
+      "你[行为]的方式可能是错的——教你正确的[操作]方法",
+      "[品种]不吃料/游边/浮头的原因找到了——90%是这个",
+      "[品类]什么时候用效果最好？不是你想的那个时间",
+      "测出[指标]偏高先别慌——先看这三个指标再决定用什么药",
+      "[品种]烂鳃病反复发作？不是药不行——是用药顺序搞反了",
+      "为什么[季节]天[品种]容易出事？90%的养殖户没注意到这个变化",
+      "消毒剂用了没效果？你可能漏了最关键的一步",
+      "同样是调水，为什么他的塘越调越好你的越调越差？",
+      "[品种]肝脏发白肠道变薄——不是饲料的锅，是[原因]",
+      "改底产品种类那么多到底怎么选？三句话讲清楚",
+      "鱼虾浮头第一时间开增氧机？错了——先看这个指标",
+      "你的塘[症状]反复发作，根本原因不是你没消毒——是[真相]",
+      "刚放苗就出问题？不是苗不好——是你漏了放苗前这[数字]步",
+      "钙镁离子不够补再多钙也白搭——这个底层逻辑多数人不知道",
+      "[品种]养殖中最容易被忽略的[数字]个细节——第3个最致命",
+      "你的[产品]可能白用了！温度和pH不对药效打对折",
+      "水色突变是倒藻还是老化？三秒教你判断",
+      "[季节]季[品种]动保重点：不是所有产品都适合这个季节用",
+      "鱼虾「亚健康」状态怎么判断？看这三个指标就够了",
+      "同样[品类]含量一样价格差一倍——到底差在哪？",
+      "新手最容易犯的[操作]错误——多数人都中过招",
+      "暴雨水过后该做什么？不是马上消毒——顺序搞反了更危险",
+      "池塘「倒藻」后遗症比你想象的严重——这样补救才对",
+      "[数字]个信号告诉你：塘底该改了——不用等到发黑发臭",
+      "[品种]应激反应有哪些？最后一个多数人没注意到",
+      "水体分层怎么办？底层缺氧上层正常——这样处理最有效",
+      "增氧产品颗粒氧和粉剂氧什么时候用哪个？用错了浪费钱",
+      "你的[部位]指标正常但[品种]还是出问题——问题出在[真相]",
+      "梅雨季/高温季养殖必做[数字]项动保措施——少一项都可能出事",
+      "为什么同样用药有人三天好有人一周才见效？差别在这",
+      "[品种]苗期保健核心不是多用药——是用对「窗口期」",
+      "乳酸菌和芽孢杆菌不能同时用？这才是正确使用顺序",
+      "底改产品用完后为什么溶氧反而下降？正常但要这样做",
+      "[品种]突然减食——别慌，排查这[数字]个水质和健康原因",
+      "[品种]养殖[数字]个「黄金窗口期」错过就要加倍补",
+      "消毒后为什么还要解毒？这两个步骤到底应该隔多久？",
+      "[品种]体表出现[症状]——80%可能是[原因]而不是[误区]",
+      "藻类调控做得好[品种]发病少一半——这样调控最省钱",
+      "冬季池塘管理[数字]个误区——第1个就让很多人吃了亏",
+      "[品种]生长速度突然变慢——不是温度不够是[原因]",
+      "为什么增氧机24小时开着溶氧还是不够？问题在这里",
+      "[品种]养殖中「预防大于治疗」的[数字]个具体操作——照着做就对了",
+    ],
+    pains: [
+      "溶氧<3mg/L时消化酶活性腰斩，这时候用什么保健品都吸收不了",
+      "氨氮超0.6就影响采食，超1.0鱼开始中毒——很多人还在关注别的",
+      "pH早晚差超过1，藻相已经失衡——再不处理就要出大事",
+      "底泥发黑冒泡了才想起来改底，已经晚了半个月",
+      "亚硝酸盐中毒和缺氧症状极像，用错解毒产品死得更快",
+      "很多人以为消毒越频繁越好——过度消毒反而破坏水体菌群平衡",
+      "放苗前跳过消毒试水=和钱过不去",
+      "蜕壳期不补钙补微量元素，新壳硬度不够，后续死亡率翻倍",
+      "鱼虾不吃食先别慌——80%是水质或肠道问题",
+      "调水产品用一次就停？水质管理是持续过程，不是一次性操作",
+      "倒藻后水体毒素残留长达一周，不清毒就补菌等于白做",
+      "高温期用药时机不对——中午用药药效打折还容易中毒",
+      "鱼虾应激后免疫力下降窗口期3-5天，错过这个时间病害就来了",
+      "很多人把亚硝酸盐中毒当缺氧治——越开增氧越严重",
+      "pH过高时氨氮毒性翻倍，这时候用含氮产品就是在下毒",
+      "蓝藻毒素在藻死亡后大量释放——直接杀藻反而更危险",
+      "越冬前15天是最佳体质强化窗口期，错过了开春体质差一大截",
+      "鱼虾肠道壁变薄——不是肠炎的前兆，是长期营养吸收不良的信号",
+      "改底只改表层不改深层——过两周问题又回来",
+      "药物配伍禁忌：这些常见产品不能一起用，99%的人不知道",
+      "溶氧「日较差」比绝对值更重要——早晚差超过3就危险了",
+      "水体总碱度低于80时，pH一天能跳两个点——这时候用什么调水都白搭",
+      "水瘦水肥的判断标准不是颜色——是透明度和浮游生物量",
+      "增氧颗粒撒了没效果——不是产品不好是你撒的位置不对",
+      "鱼虾生长速度正常的塘突然减速——先测溶氧再测氨氮后看肠道",
+      "苗期使用刺激性强的消毒剂——看似消毒实则伤苗",
+      "藻类老化比蓝藻更可怕——产氧能力下降同时耗氧翻倍",
+      "下雨前和后各24小时是鱼虾最脆弱的时间——动保到位与否决定生死",
+      "用药前后半小时避开高温强光——药效不打折的关键节点",
+      "同样的病不同的塘用药方案不应该一样——因为水质条件不同",
+    ],
+    subjects: ["草鱼","对虾","小龙虾","罗非鱼","加州鲈","鳜鱼","鲤鱼","鲫鱼","黑鱼","鮰鱼"],
+    products: ["调水剂","底改产品","解毒剂","增氧剂","补钙产品","护肠产品","诱食剂","消毒剂","藻类调控剂","抗应激产品","复合菌种","多维","有机酸","氧化底改","乳酸菌"],
+  },
+  visit: {
+    titles: [
+      "拜访[规模]亩[品种]养殖户：[指标]做到[数字]，怎么做到的？",
+      "养了[年限]年[品种]的[称呼]，为什么今年[改变]？",
+      "从[亏损]到[盈利]，他只改了一个习惯——每周[动作]",
+      "实地探访：[模式A]和[模式B]的差距，比你想得大——动保投入差[数字]",
+      "新手养殖第一年就赚钱——他踩对了[数字]个关键节点",
+      "[称呼]的塘口秘诀：[产品]用对时机比用贵的更重要",
+      "塘头实测：同样的条件，为什么产量差[数字]%？答案让所有人意外",
+      "现场诊断：[症状]——撬开塘底才知道真相，原来是[原因]",
+      "养殖[年限]年的老师傅：他的[操作]经值得每个新手学",
+      "动保产品「效果实测」：用了vs没用，[天数]天后差距有多大",
+      "[称呼]养[品种][年限]年，唯一不省的钱就是动保——为什么？",
+      "连续[数字]年养殖成功的老手揭秘：成败不在苗种在[关键]",
+      "[称呼]的塘口有一套「傻瓜式」动保方案——照着做就不会出大事",
+      "探访[地区]最大[品种]养殖基地：他们[指标]全国领先的秘密",
+      "别人亏本他赚钱——[称呼]说养殖赚钱的核心就是[数字]个字",
+      "[称呼]去年换了动保方案，同塘产量涨了[数字]%——怎么做到的？",
+      "走访10个养殖户后发现：赚钱的人都在坚持[数字]个习惯",
+      "[称呼]的塘口干净得像游泳池——他的水质管理方法大公开",
+      "养殖[品种]最怕的[疾病]，[称呼]用了这个方案三年没复发",
+      "跟着[称呼]巡塘：他每天看的[数字]个细节，99%的人忽略了",
+      "[称呼]的管理日记曝光——原来高手是这样记录水质和用药的",
+      "[称呼]教你一招：不用仪器，肉眼判断水质好坏的[数字]个技巧",
+      "同样是[品种]，[称呼]卖的价格比别人高[数字]块——因为品质好",
+      "在[称呼]的塘口待了一天，发现他比别人少用[数字]%的药",
+      "[称呼]说：养殖最怕的不是病害——是[真相]",
+      "探访[品种]「零抗生素」养殖户：不靠药靠什么？",
+      "[称呼]用了[产品]后：[指标]从[数字]降到[数字]——实拍记录",
+      "[称呼]塘口动保年投入[数字]元，亩利润比别人高[数字]%——值不值？",
+      "跟[称呼]学[数字]招：暴雨前后塘口管理的标准动作",
+      "[称呼]的塘口十年没翻过——他的[操作]方法全公开",
+      "从[品种]养殖小白到年入[数字]万——[称呼]的进阶之路",
+      "[称呼]今年[品种]成活率做到[数字]%——怎么做到的逐项拆解",
+      "为何[称呼]的塘口冬天从不死鱼？越冬方案完整分享",
+      "走访[地区]发现一个规律：高产塘口的共同点就[数字]个",
+      "[称呼]说：「省动保就是在省救命钱」——他的经历让人深思",
+      "实测对比：[称呼]用了[产品]前后，[指标]变化一目了然",
+      "[称呼]的[品种]出塘规格整齐度比别人高——他做对了什么？",
+      "[称呼]的塘口管理「三字经」：测、调、防——具体怎么做？",
+      "[称呼]养[品种]的秘密武器：不是贵的饲料，是[关键]",
+      "[品种]养殖「踩坑」实录：[称呼]犯过的[数字]个错你别再犯",
+      "[称呼]说这才是选动保产品的标准——不是看价格也不是看品牌",
+      "探访[品种]「养殖大王」：他的管理流程比工厂还标准",
+      "[称呼]塘口有一个奇怪的习惯——正是这个习惯让他很少用药",
+      "[称呼]教你算账：多花一块钱动保到底能省多少钱？",
+      "这口[品种]塘[数字]年没消过毒？[称呼]的方法颠覆认知",
+      "跟[称呼]学「看水下药」——不同水色对应的动保方案",
+      "[称呼]说他从不跟别人比产量——他比的是[指标]",
+      "[称呼]养殖[品种]的「三不原则」：不做、不省、不等",
+      "[称呼]的塘口就像一个生态系统——他是怎么构建的？",
+      "[称呼]分享今年最得意的「动保组合拳」——[品种]全程方案",
+    ],
+    pains: [
+      "一样的苗、一样的料、一样的水——产量差一倍。问题出在看不见的地方：底质和肠道",
+      "一年动保花5万和2万，效果差不多？不是产品问题——是用药时机和搭配方案需要优化",
+      "传统土塘亩产800斤天花板。升级养殖模式+动保方案后，亩产翻倍不是梦",
+      "亏了30万的翻塘事故，后来靠每周测水+定期改底，三年没出过大事",
+      "精养塘动保多投800/亩，产量是粗养3倍。算净利润差得更多",
+      "他用了这个动保方案后，饵料系数从2.5降到1.7——相当于一亩塘多赚2000",
+      "对虾弧菌感染反复发作，后来换了动保方案+调整用药时机，两造虾都没再出问题",
+      "越冬死亡率从前年30%降到今年5%——不是运气，是越冬前动保方案做足了",
+      "很多养殖户的动保方案是「出了事再处理」——高手是「不让事发生」",
+      "他巡塘发现的四个细节，帮他提前一周预测到了即将爆发的水质问题",
+      "两口塘紧挨着，甲塘亩产3500斤乙塘不到1800——差距在于乙塘从不做预防性改底",
+      "他说养殖最大的坑不是行情差——是塘出了问题才发现自己什么都不懂",
+      "同样规格的鱼，他的卖价比别人高1.5元/斤——收购商说他的鱼体质好损耗低",
+      "今年是他养虾的第8年，前5年只赚过一年——后3年全部盈利，转折点就是这个动保习惯",
+      "暴雨后别人都在救急，他的塘纹丝不动——提前24小时的准备工作才是关键",
+      "养殖户跟踪发现：用对动保方案的塘，饲料成本反而降了12%",
+      "他说每次出问题复盘到最后，根源都是「懒了一下没测水」",
+      "他连续三年没换动保品牌——不是因为忠诚，是因为用数据说话",
+      "他不是水产专业出身，但靠每天记录三个数据，三年做到了亩产全镇前三",
+      "最贵的动保不是最好用的——最适合你塘口水质条件的才是",
+    ],
+    subjects: ["草鱼","对虾","小龙虾","罗非鱼","加州鲈","鳜鱼","鲤鱼","鲫鱼","黑鱼","鮰鱼","黄颡鱼","生鱼","叉尾鮰","泥鳅","黄鳝"],
+    names: ["老王","老李","张哥","刘叔","阿强","大陈","小周","老马","赵总","陈师傅","李老板","黄大哥","周叔","小林","杨师傅"],
+    sizes: ["30亩","50亩","80亩","100亩","200亩","300亩","500亩","1000亩"],
+  },
+  price: {
+    titles: [
+      "本周[品种]塘头价[走势]：[涨/跌]了[数字]，你的动保成本该怎么调？",
+      "[原料]又涨了！[品类]动保产品跟不跟涨？帮你算这波影响",
+      "[品种]价格[走势]，今年养[品种]动保预算怎么打？",
+      "[指标]持续高位——[品种]养殖总成本要涨[数字]%？",
+      "[品种]每亩动保成本精算：花在刀刃上的钱是哪些？",
+      "[季节]季养殖动保方案成本分析：一亩[品种]到底要花多少？",
+      "[品种]价格「过山车」——出塘时机多赚[数字]%，但体质好的鱼才有资格等",
+      "年底[品种]价格预测：动保做足才有压塘等涨价的底气",
+      "动保产品价格趋势：今年[品类]成本会不会涨？",
+      "养殖总成本涨了[数字]%，砍动保是省钱还是亏钱？算账说话",
+      "[品种]价格连跌[数字]周——现在该不该清塘止损？",
+      "算一笔账：[品种]养到多大卖最赚钱？不是越大越好",
+      "[品种]今年行情「低开高走」还是「高开低走」？历史数据告诉你",
+      "一亩[品种]塘的盈亏平衡点是多少？低于这个产量一定亏",
+      "[品种]出塘价和批发价的价差越来越大——钱被谁赚走了？",
+      "[品种]行情好时多投动保划不划算？用数据说话",
+      "[地区]vs[地区]：[品种]塘头价差了[数字]块，为什么？",
+      "[品种]养殖投入产出比分析：每一块钱花在哪赚回多少",
+      "[季节]季是[品种]投苗最佳时机吗？成本和行情的博弈",
+      "今年[品种]养殖面积增加了[数字]%——供应量上来价格会怎样？",
+      "进口[品种]价格比国产低[数字]%——国产[品种]怎么办？",
+      "动保投入占养殖成本[数字]%——这笔钱是成本还是投资？",
+      "[品种]各规格塘头价对比：大规格真的比小规格划算吗？",
+      "[品种]上半年行情回顾+下半年走势预判——完整分析",
+      "[品种]养殖「黄金出塘体重」是多少？算完这笔账你就懂了",
+      "养殖[品种]到底要多少产量才能回本？各地成本对比",
+      "[品种]价格的季节性规律：每年什么时候卖最划算？",
+      "[品种]养殖总成本里动保占比多少才合理？多一分浪费少一分危险",
+      "鱼价低迷时如何靠降低[指标]把利润拉回来？",
+      "[品种]今年会供过于求吗？产能数据全面分析",
+      "[品种]塘头价一周涨了[数字]块——还能涨多久？",
+      "养殖[品种]不赚钱的真相：不是行情差，是[原因]",
+      "[品种]价格的[数字]年周期规律——2026处于什么位置？",
+      "[品种]养殖利润精算模型：这[数字]个变量决定你赚不赚钱",
+      "今年[品种]动保成本预算怎么做？按养殖阶段分配最科学",
+      "[地区]养殖户为什么比[地区]赚钱？不是技术问题是成本结构",
+      "[品种]「中造」vs「晚造」——哪一造更赚钱？",
+      "[品种]饲料涨[数字]%，动保涨不涨？全链条成本走势分析",
+      "[品种]最低收购价政策会来吗？对养殖户意味着什么",
+      "[品种]养殖「亏本线」是多少？低于这个价就是白干",
+      "为什么[品种]有时候越大越不赚钱？算清楚「边际成本」",
+      "[品种]养殖的「隐形亏损」：不算不知道一算吓一跳",
+      "今年做[品种]养殖的风险点分析——这[数字]个变量最关键",
+      "动保方案调整可以帮你省[数字]%的饲料——这笔账必须算",
+      "养殖[品种]一年能赚多少钱？[数字]个真实案例数据",
+      "[品种]养殖和水稻种植哪个更赚钱？跨界对比分析",
+      "[品种]行情低迷期，降本的核心抓手是什么？不是饲料",
+      "[品种]每斤鱼的「隐性成本」——养殖户最容易忽略的部分",
+      "不同养殖模式下[品种]的成本差异——最高和最低差[数字]%",
+      "[品种]养殖赚钱的「安全边际」——价格跌到多少你还扛得住？",
+    ],
+    pains: [
+      "养殖总成本中动保只占5-8%，但砍了动保的塘总成本反而高出10-15%",
+      "动保原料每涨10%，一亩塘一年多花上百元——但相比病害损失，这点涨幅不值一提",
+      "一天之差一斤差3块，1000斤就是3000块——体质好的鱼才有资本挑出塘时机",
+      "压塘有风险——但如果动保做足体质好，就有底气等高价",
+      "动保通常只占养殖成本5-8%，但省了动保的塘，产量和品质往往打折扣",
+      "鱼价低于成本时拼的是体质——体质好的鱼才有资格等高价",
+      "原料涨价不可怕，可怕的是动保没跟上导致病害——那才是真金白银的损失",
+      "动保原料价格受国际市场和环保政策双重影响——但涨幅一般可控",
+      "很多养殖户不会算动保的「机会成本」——省了动保可能损失更多产量",
+      "行情好的时候大家都赚钱——行情差的时候才看出来谁的动保方案过硬",
+      "养殖户最容易犯的错：鱼价跌了就砍动保——砍了动保鱼体质差，鱼价涨了你没鱼卖",
+      "今年动保原料涨了两次，但鱼价也涨了——关键是动保投入的性价比",
+      "同样养一造草鱼，有人亩赚2000有人亏1000——动保方案的差异是核心",
+      "养一斤鱼的总成本比去年高了0.8元——其中隐性损耗占了大部分",
+      "广东和湖北草鱼价差超过2元/斤——品质差异造成价格分层",
+      "对虾40头和30头价差有时只有2块有时高达8块——规格和体质决定价格",
+      "很多人不知道：动保投入和出塘价格存在正相关——好品质=好价格",
+      "养殖面积年增5%，但消费增8%——供需缺口在扩大而非缩小",
+      "一亩塘一年动保花800和花1500，表面差700实际收益可能差3000",
+      "塘头价的波动规律是可以预测的——大多数养殖户只是不去看数据",
+    ],
+    subjects: ["草鱼","对虾","小龙虾","罗非鱼","加州鲈","鳜鱼","鲤鱼","鲫鱼","黑鱼","鮰鱼","黄颡鱼","生鱼"],
+    markets: ["广东","湖北","江苏","湖南","江西","四川","山东","福建","广西","浙江","安徽","辽宁"],
+  },
+  trend: {
+    titles: [
+      "农业农村部最新数据：[指标]连续[数字]年[变化]，背后是什么信号？",
+      "[年份]水产养殖[数字]大趋势：早了解的已经在布局了",
+      "禁抗令之后，水产动保行业正在经历一场[变化]——你的供应商选对了吗？",
+      "智慧渔业来了，传统动保模式会被淘汰吗？答案是[观点]",
+      "[品种]崛起：利润高但门槛也高——动保方案和普水完全不一样",
+      "行业老兵分析：为什么今年[现象]？[数字]个底层原因",
+      "饲料行业加速洗牌——养殖户怎么选料+动保组合才不踩坑？",
+      "环保政策收紧≠养殖不能干了——看懂政策，[品类]动保需求反而增加",
+      "从[公司A][公司B]年报看行业方向：[关键词]是唯一出路",
+      "进口水产品冲击国内——养殖户的出路不是抱怨，是[方案]",
+      "2026水产动保行业关键词：[数字]个趋势决定未来[数字]年",
+      "水产「减抗」不是「无抗」——行业政策走向深度解读",
+      "预制菜带动水产需求暴增——对养殖端意味着什么？",
+      "水产动保的「内卷」和「机会」：洗牌期谁会被淘汰？",
+      "从日本水产养殖看中国未来——他们走过的路我们正在走",
+      "2026年[数字]个水产动保新规——跟每个养殖户都有关系",
+      "水产养殖从「经验驱动」到「数据驱动」——为什么这是必然？",
+      "特种水产养殖的「黄金窗口期」还有多久？行业老兵这样说",
+      "水产动保行业「马太效应」加剧——大厂越大、小厂消失",
+      "生物絮团技术能替代传统动保吗？技术路线之争深度分析",
+      "[品种]养殖的「天花板」在哪里？业内专家的判断",
+      "为什么说未来养殖拼的不是产量——是[指标]和品质溢价",
+      "水产养殖「碳中和」来了——绿色动保是下一个风口",
+      "从消费端看养殖端：消费者想要什么养殖户就该养什么",
+      "水产动保「精准化」是趋势——「大包围」式用药将被淘汰",
+      "中国水产养殖的「工程师红利」——技术人才正在改变行业",
+      "水产动保产品的「剂型革命」——从粉剂到纳米意味着什么？",
+      "[品种]养殖模式比较：土塘、高位池、工厂化——哪种更适合你？",
+      "2026年水产养殖「避坑指南」：[数字]种不能碰的模式",
+      "水产动保「去中间化」趋势——养殖户是受益者还是受害者？",
+      "为什么说水产物联网不是「玄学」——它正在重构养殖管理",
+      "水产动保和饲料的「协同效应」——1+1>2的关键在哪？",
+      "[品种]市场价格波动背后的产业链博弈——看懂了你就不慌了",
+      "中国水产养殖的下一个「蓝海」——[品种]市场空间分析",
+      "水产动保行业的「内卷」不是坏事——真正受益的是养殖端",
+      "2026水产养殖投资风向：资本在投什么？养殖户怎么借力？",
+      "水产动保「国标化」加速——小厂还有生存空间吗？",
+      "[品种]养殖的「成本底线」在哪？技术路线决定盈利空间",
+      "水产养殖「品牌化」浪潮——散户怎么打造自己的品牌？",
+      "从猪病看鱼病——水产动保应该向畜牧动保学什么？",
+      "水产「微生态制剂」的下一站——从调水到源头健康管理",
+      "2026下半年[数字]个水产养殖政策红包——别错过",
+      "水产动保产品「组合方案」vs「单品爆款」——哪种策略更优？",
+      "水产养殖的区域竞争格局——[地区]为什么能领先？",
+      "水产动保行业的「技术壁垒」在哪？看懂这个你就能选对供应商",
+      "从「养活」到「养好」——中国水产养殖的品质升级之路",
+      "欧盟绿色新政对中国水产出品的影响——提前准备的已经在赚钱",
+      "水产养殖的「规模陷阱」——不是越大越好而是越精越好",
+      "2026水产动保「创新地图」——哪些技术方向在爆发？",
+      "一位从事水产[年限]年的老兵说：未来[数字]年最重要的变化是[变化]",
+    ],
+    pains: [
+      "养殖面积连降但产量持平——说明单产在提升。跟不上精细化的就被淘汰",
+      "禁抗不是不让用药，是让用药更精准。粗放式用药的企业和养殖户一起被洗掉",
+      "环保政策收紧提升尾水排放标准→调水改底类动保需求量反而上升",
+      "普水鱼利润越来越薄，特水鱼利润高但病害风险大——动保方案的专业度决定成败",
+      "两大龙头年报指向同一个趋势——规模化降成本，精细化提效益。动保是精细化的执行抓手",
+      "进口冻品价格低但活鲜、无抗养殖——这些进口做不到，国产品的出路就是差异化",
+      "工厂化循环水=全年可控=动保方案可以标准化。这是行业最大的机会",
+      "减抗不减效的核心不是不用药，是用对药、用对时机、用对方案",
+      "智慧渔业不是替代养殖户——是替代「凭感觉」的管理方式",
+      "水产动保行业的集中度不到20%，远低于饲料行业——洗牌才刚刚开始",
+      "预制菜加工厂对水产品规格和药残有硬性标准——不达标就直接拒收",
+      "生物絮团养殖模式对动保产品提出全新的要求——不是所有产品都适用",
+      "从日本的「养殖协同组合」模式看——中国散户联盟化是必然趋势",
+      "欧盟将在2027年全面实施新的水产品进口药残标准——现在就该准备",
+      "水产疫苗的成熟度正在快速提升——未来部分动保产品可能被疫苗替代",
+      "年轻消费者愿意为「无抗」「可溯源」水产品多付15-30%溢价",
+      "特种水产养殖的技术门槛在动保方案——普通动保产品根本用不上",
+      "碳中和大背景下，低能耗、低排放的动保产品将获得政策倾斜",
+      "养殖数据化是大势所趋——但数据不用来指导动保方案就等于没采集",
+      "水产动保行业下一个爆发点不是新产品——是「按需定制」动保方案",
+    ],
+  }
+};
+
+// CTA pool - 完整行动引导话术
+const ctaPool = [
+  {text:"互动型",desc:"你养的是什么品种？今年塘口有什么问题？评论区告诉我，我帮你看看怎么调"},
+  {text:"互动型",desc:"你们塘口这个指标是多少？评论区留个数字，我帮你判断正不正常"},
+  {text:"互动型",desc:"遇到过这种情况的在评论区说说你的处理方法，大家一起交流"},
+  {text:"互动型",desc:"如果你养的是淡水鱼或者虾蟹，评论区扣个品种，下期出针对性的方案"},
+  {text:"互动型",desc:"评论区说说你的养殖规模和水深情况，我帮你给个参考建议"},
+  {text:"咨询型",desc:"想看你塘口的水质指标数据吗？私信发我，免费帮你诊断"},
+  {text:"咨询型",desc:"把你的养殖品种、面积和最近遇到的问题私信告诉我，给你定制方案"},
+  {text:"咨询型",desc:"需要一对一帮你分析塘口问题的，私信留言，免费解答"},
+  {text:"悬念型",desc:"觉得我讲得有用的话点个关注，下期讲具体的解决方案"},
+  {text:"悬念型",desc:"这个问题的完整处理方法我整理成了图文，点赞收藏后私信我发你"},
+  {text:"悬念型",desc:"点赞收藏这条视频，下期更新实测效果给你看，记得关注不迷路"},
+  {text:"诱饵型",desc:"评论区扣「方案」两个字，我把完整的动保方案发你，限前100位"},
+  {text:"诱饵型",desc:"想要这套水质管理流程图的，评论区扣「流程」我发你"},
+  {text:"诱饵型",desc:"评论区扣「对比表」我把动保投入产出的对比表发你参考"},
+];
+
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) { for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
+
+function generateOne(cat) {
+  const pool = seeds[cat];
+  const titles = pool.titles;
+  let title = pick(titles);
+  let pain = pick(pool.pains);
+  const cta = pick(ctaPool);
+
+  // Fill placeholders
+  const subj = pool.subjects ? pick(pool.subjects) : '草鱼';
+  const prod = pool.products ? pick(pool.products) : '调水';
+  const name = pool.names ? pick(pool.names) : '老王';
+  const size = pool.sizes ? pick(pool.sizes) : '100亩';
+  const market = pool.markets ? pick(pool.markets) : '广东';
+
+  const placeholders = {
+    '品种': subj, '产品': prod, '品类': prod, '称呼': name, '规模': size,
+    '地区': market, '数字': Math.floor(Math.random()*50+20), '指标': pick(['溶氧','氨氮','亚硝酸盐','pH','饵料系数','成活率','总碱度','总硬度','透明度']),
+    '问题': pick(['鱼不吃料','虾游塘','死亡率高','蓝藻爆发','水质恶化','白便','浮头','烂鳃']),
+    '真相': pick(['溶氧','底质','肠道健康','水质指标','藻相失衡','总碱度']),
+    '操作': pick(['投喂','用药','调水','增氧','改底','消毒','补菌']),
+    '误区': pick(['用量不对','时机错了','产品选错了','方法不对','顺序搞反了','频率不合适']),
+    '误区A': pick(['温度低','饲料差','苗不好','运气差']),
+    '误区B': pick(['溶氧不足','肠道问题','底质恶化','水质老化']),
+    '症状': pick(['不吃料','游边','浮头','白便','烂鳃','红体','肠炎','偷死']),
+    '季节': pick(['夏','冬','春','秋']),
+    '行为': pick(['投料','用药','换水','开增氧机','改底','消毒','补钙']),
+    '年限': Math.floor(Math.random()*20+3),
+    '改变': pick(['全部换模式','换成动保方案','开始测水质','定期改底','用上了护肠产品','换了供应商']),
+    '亏损': pick(['亏30万','亏了两年','差点放弃','连亏三年','亏得想转行']),
+    '盈利': pick(['年赚50万','一年回本','连续三年赚钱','亩赚1万','翻倍赚']),
+    '动作': pick(['测水质','改底','用护肠产品','补菌','消毒','增氧']),
+    '模式A': pick(['精养塘','小棚模式','高位池','工厂化循环水','稻渔综合']),
+    '模式B': pick(['粗养塘','传统土塘','散养','粗放养殖']),
+    '天数': Math.floor(Math.random()*30+7),
+    '走势': pick(['连涨','连跌','波动','上涨','下跌','平稳']),
+    '涨/跌': pick(['涨','跌']),
+    '原料': pick(['豆粕','鱼粉','玉米','菜粕','棉粕']),
+    '项目': pick(['动保成本','死亡率损失','水质管理','饵料浪费','隐性损耗']),
+    '年份': '2026',
+    '变化': pick(['变化','洗牌','转型','升级','重构']),
+    '观点': pick(['不会——但低效的会','要看你怎么用','关键是数据','部分功能会被替代']),
+    '现象': pick(['鱼价波动这么大','养殖户都在转型','动保行业洗牌','养殖模式分化','行情看不懂']),
+    '公司A': '海大',
+    '公司B': '通威',
+    '关键词': pick(['精细化+动保升级','规模化+差异竞争','品质+品牌','降本+增效']),
+    '方案': pick(['差异化养殖','无抗+品质','活鲜+品牌','精准动保','数据化养殖']),
+    '方法': pick(['提升饲料利用率','做好动保预防','精准用药','数据化管理']),
+    '关键': pick(['动保方案','水质管理','定期改底','肠道保健','溶氧管控']),
+    '疾病': pick(['白便病','烂鳃病','肠炎','弧菌感染','出血病','肝胆综合症']),
+    '部位': pick(['水质','底质','肠道','肝脏','鳃部']),
+  };
+
+  title = title.replace(/\[([^\]]+)\]/g, (_,k) => placeholders[k] || k);
+  pain = pain.replace(/\[([^\]]+)\]/g, (_,k) => placeholders[k] || k);
+
+  // Template selection by category
+  const tplMap = { qa:'模板A', visit:'模板C', price:'模板B', trend:Math.random()>.5?'模板A':'模板B' };
+  const tpl = tplMap[cat];
+
+  // Hook selection
+  const coreHookPool = ['复购声明','口语自我纠正','价格悬念','身份标签'];
+  const auxHookPool = ['反常识揭示','损失厌恶','同行对比','场景冲突','权威数据','悬念留白'];
+  const coreNum = {qa:2, visit:3, price:3, trend:2}[cat];
+  const auxNum = {qa:2, visit:1, price:1, trend:2}[cat];
+  const hooks = [];
+  shuffle(coreHookPool).slice(0,coreNum).forEach(t => hooks.push({t,c:1}));
+  shuffle(auxHookPool).slice(0,auxNum).forEach(t => hooks.push({t,c:0}));
+  shuffle(hooks);
+
+  // Duration
+  const durMap = {qa:'30-45秒', visit:'50-60秒', price:'50-60秒', trend:'55-60秒'};
+
+  // Full video script (9-segment, ~280-350 chars for 60s)
+  const fullScripts = {
+    qa: (title, pain, subj, prod, cta) => {
+      const answers = [
+        `1. 先测${pick(['溶氧','氨氮','亚硝酸盐','pH'])}确认问题根源，不要凭感觉下药\n2. ${pick(['水质问题先改底再调水','病害问题先诊断再用药','应激问题先抗应激再处理','藻类问题先控光再补菌'])}\n3. 处理后24小时复测指标，确认恢复正常才算完`,
+        `方法很简单：${pick(['先停食观察半天','换水30%降低浓度','用解毒剂应急处理','增氧机全开加速恢复'])}\n关键：千万别${pick(['盲目加大药量','多种药混合用','高温中午用药','不测水就直接下药'])}\n一般${pick(['24小时','48小时','3天'])}内就能看到明显好转`,
+        `老手都是这样做的：${pick(['早上测水看溶氧','下午看pH波动','傍晚看鱼虾活动','雨前改底消毒'])}\n这一步最关键：${pick(['选对产品类型','用对时间和剂量','用后跟踪检测','预防比治疗重要十倍'])}`,
+      ];
+      const tips = [
+        '记住：养鱼先养水，水质好了病害自然少',
+        '一句话总结：预防性动保一亩花100，治疗性动保一亩花1000',
+        '教大家一个口诀：早测水、勤改底、巧消毒、少用药',
+        '所有问题处理的黄金法则：先诊断、再用药、后复盘',
+      ];
+      return `❓ 问：${title}\n\n✅ 答：${pick(answers)}\n\n💡 ${pick(tips)}`;
+    },
+
+    visit: (title, pain, subj, prod, name, cta) => `【Hook 0-3秒】今天带你看一个真实塘口——为什么别人亏钱他赚钱？
+【场景 3-6秒】（塘口实拍）你看这水质、这鱼的活动量，一眼就看出来管理水平不一般。
+【Pain 6-12秒】塘主说：以前他也吃过亏。${pain}。最惨的一次一塘鱼死了一半，直接亏了好几万。
+【转折 12-16秒】后来他找到了原因——不是技术问题，是动保方案没用对。
+【Solution 16-22秒】从那时候开始，他给塘口定了一套标准流程：定期测水、按需改底、预防消毒，三个环节一个不落。
+【Demo 22-30秒】你看他现在的记录本，每条鱼塘的水质指标、用药记录、生长数据记得清清楚楚。用数据说话，不再凭感觉。
+【Trust 30-36秒】三年了，他再也没出过大事。而且算下来，动保投入没增加多少，但产量稳定增长，一亩塘多赚了好几千。
+【CTA 36-42秒】${cta}
+【Closure 42-48秒】养殖赚钱不是靠运气——是靠把该做的事情做到位。关注我，带你看更多真实案例。`,
+
+    price: (title, pain, subj, market, cta) => `【Hook 0-4秒】养${subj}的朋友，一分钟帮你算笔账。
+【Pain 4-10秒】最近${market}的${subj}塘头价${pick(['涨','跌'])}了，很多人不知道现在该不该卖、该不该投。${pain}
+【Fear 10-16秒】有人鱼价一跌就砍动保——结果水质恶化、鱼病爆发，等到价格回暖的时候，他已经没鱼可卖了。
+【算账 16-26秒】我们来算：一亩塘动保投入按800块算，占养殖总成本不到8%。但这一块的投入直接影响成活率和生长速度。成活率提5%，一亩塘多赚一千多；规格提一级，单价多卖五毛一斤——算下来动保的回报率在3到5倍。
+【Trust 26-33秒】${market}地区很多稳赚的养殖户都有一个共同点：不管行情好坏，动保方案不缩水。
+【Price 33-38秒】行情差时靠动保保住体质、躲过病害；行情好时靠动保放大收益——这才是科学的养殖思维。
+【CTA 38-44秒】${cta}
+【Closure 44-48秒】记住一句话：行情你控制不了，但塘里的鱼能不能活得好，你能。`,
+
+    trend: (title, pain, subj, cta) => `【Hook 0-4秒】${pick(['最近行业有一个很重要的变化','这组数据值得每个养鱼人关注','今天讲一个行业趋势'])}——${title}
+【Pain 4-10秒】很多养殖户还没意识到：${pain}。你现在不关注、不准备，等到变化来了就晚了。
+【解读 10-18秒】我们来看看农业农村部的最新数据和行业分析报告。首先，养殖模式正在从粗放转向精细——这意味着动保产品的使用频率和精准度要求都在提高。其次，消费者对水产品安全和品质的要求越来越高，无抗、可溯源正在成为市场准入门槛。
+【Fear 18-24秒】跟不上这些趋势的养殖户，不是被行情淘汰，是被自己的管理方式淘汰。
+【Solution 24-30秒】所以现在最该做的不是观望——是升级你的动保方案，从凭经验变成靠数据。
+【Trust 30-36秒】已经有不少头部养殖户开始用物联网监测水质、用数据指导用药时机，效果非常明显。
+【CTA 36-42秒】${cta}
+【Closure 42-48秒】趋势来了，领先半步是机会，落后一步是代价。关注我，帮你把握行业方向。`
+  };
+
+  // 即梦AI视频生成提示词
+  const jimengScenes = {
+    qa: [
+      `水产知识问答短视频：画面中央大字弹出问题字幕，背景为水产养殖场景。答题人快速口播解答，简洁有力。穿插关键实操镜头：测水、改底、撒药特写。片尾弹出「💡 一句话总结」。画面风格：简洁明快，竖屏快节奏，信息密度高。`,
+      `快问快答系列：主持人手持卡牌快速提问，背景是塘口实景。每题5-8秒快答，配合动画字幕突出重点。穿插产品使用 B-roll 镜头，卡片式切换。最后总结一句口诀。画面风格：干净现代，色彩鲜明，适合抖音竖屏。`,
+      `一分钟解答：养殖户站在塘边发愁，弹出他的问题。专家快速给出诊断和方案，配合检测数据和产品示范。分屏展示「错误 vs 正确」。画面风格：问题导向，实用性强，暖色调。`,
+      `知识点卡片：纯字幕动画风格，每个知识点配场景画面。图标和箭头展示操作流程。简洁动效和音效强化记忆点。画面风格：信息图风，高对比度，清爽现代。`,
+      `现场教学：专家在塘口一边检测水质一边回答问题。手持检测仪、试剂盒实时展示数据和操作。自然问答节奏，最后给一条可立即上手的建议。画面风格：纪实教学，真实感强，自然光线。`,
+    ],
+    visit: [
+      `水产养殖户人物纪录短片：养殖户微笑着站在自家塘口前，身后是广阔的养殖水面。他穿着日常工作服，皮肤黝黑，眼神真诚。镜头跟随他巡视塘口：检查水质、记录数据、撒药操作等一系列日常工作。穿插家人帮忙的温馨画面。最后坐在塘边的简易棚下，面对镜头分享养殖心得。画面风格：温暖朴实，人物面部特写要有质感。`,
+      `塘口对比实拍：画面分屏展示两个塘口的对比——左侧是水质浑浊、鱼群状态不佳的塘；右侧是水质清亮、鱼群活动力强的塘。镜头依次展示水质检测数据对比、鱼体规格对比、养殖户表情对比。最后聚焦在右侧养殖户自信的笑容上。画面风格：数据可视化+纪实拍摄，对比感强烈。`,
+      `养殖户访谈场景：阳光充足的塘口办公室/休息区，养殖户坐在桌前，桌上摆着养殖记录本和各种动保产品。镜头从记录本上的手写数据特写开始，慢慢拉远到养殖户的面部。他一边指着记录本一边讲述自己的养殖经历。窗外是生机勃勃的养殖水面。画面风格：真诚、专业，自然光线。`,
+      `塘口工作Vlog：手持镜头跟随养殖户进行日常巡塘。镜头展示他如何观察水色、闻水味、检查鱼群活动。在关键节点他停下来对镜头讲解。穿插产品使用示范的快速镜头。最后以夕阳下的鱼塘全景收尾。画面风格：第一人称视角，有代入感，轻快节奏。`,
+      `丰收喜悦场景：养殖户正在拉网捕鱼，网中鱼群跳跃，水花四溅。养殖户脸上洋溢着丰收的笑容。在塘边现场称重、记录数据的画面。收购商前来拉鱼，一筐筐鱼被装上车的热闹场面。最后养殖户对着镜头竖起大拇指。画面风格：喜庆、真实、高饱和度色彩。`,
+    ],
+    price: [
+      `财经分析类短视频：主持人站在数据大屏前讲解行情走势，大屏上实时滚动显示各地鱼虾塘头价。镜头切换到K线图、供需曲线等数据可视化画面。穿插各地水产批发市场交易场景：商贩过磅称重、装车发运。最后回到主持人给出策略建议。画面风格：现代商务，蓝白配色，数据可视化突出。`,
+      `鱼虾价格播报：画面从水产批发市场热闹的交易场景开始，鱼贩正在大声报价。数据图表以动态方式呈现：本周价格走势柱状图、同比环比对比图。镜头展示各个规格鱼虾的实物对比。养殖户在塘口看着手机上的价格信息，若有所思。画面风格：新闻播报风，信息密集清晰。`,
+      `成本精算可视化：镜头从养殖户打开账本的特写开始，账本上密密麻麻的数字。动画效果将各项成本（塘租、苗种、动保、人工）用不同颜色的饼图展示。镜头切到塘口实际场景对应每项成本。最后用一个天平动画展示「投入 vs 产出」的平衡。画面风格：信息图风格，简洁明了。`,
+      `养殖户手机看行情：养殖户坐在塘边，拿着手机查看最新的鱼价行情。手机屏幕特写显示价格走势和行情分析。他抬头看了看自己的鱼塘，露出一丝微笑——做了正确决策的满足感。天空有无人机飞过拍摄整片养殖区域。画面风格：现代科技感，自然+数字融合。`,
+    ],
+    trend: [
+      `行业趋势解读：背景是现代化的水产养殖基地，自动投喂设备、水质在线监测屏幕、工厂化循环水系统等现代设施依次展示。专家/行业人士面对镜头深入分析行业趋势，穿插政策文件特写、行业数据图表。最后以广阔的现代化养殖场航拍全景收尾。画面风格：大气、前瞻、科技感。`,
+      `政策解读短视频：画面从一份红头文件/政策通知的特写开始，关键条款用动画高亮标注。镜头转到养殖塘口，展示政策落地的实际场景——尾水处理设施运转、动保产品规范使用、检测报告展示。穿插养殖户阅读政策通知、参加培训会议等画面。画面风格：权威、实用、明亮的新闻色调。`,
+      `行业论坛/会议场景：行业论坛现场，台上专家使用PPT讲解行业趋势，大屏幕上显示「2026水产动保趋势」等标题。台下养殖户认真听讲、做笔记。特写展示PPT上的关键数据图表。会后养殖户围着专家交流的热烈场面。画面风格：专业会议风，暖色灯光。`,
+      `未来养殖概念展示：画面从传统土塘养殖场景开始，然后通过转场特效过渡到现代化智慧渔业场景——自动水质监测、无人机巡塘、智能投喂系统。养殖户通过平板电脑远程查看塘口数据。最后展示从塘口到餐桌的完整追溯链。画面风格：科幻与现实结合，蓝绿色调，流畅转场。`,
+      `养殖户学习培训场景：培训教室里坐满了认真的养殖户，投影仪上播放着动保知识课件。讲师在白板上画着养殖流程图。养殖户积极提问互动。穿插养殖户在自家塘口实践所学知识的验证镜头。最后一位养殖户对着镜头说：「以前凭感觉，现在看数据」。画面风格：教育风格，明亮温馨。`,
+    ]
+  };
+  const jimengPool = jimengScenes[cat];
+  const jimeng = jimengPool ? pick(jimengPool) : pick(jimengScenes.qa);
+
+  // Generate full script - each template receives only the params it needs
+  let script;
+  switch(cat) {
+    case 'qa':    script = fullScripts.qa(title, pain, subj, prod, cta.desc); break;
+    case 'visit': script = fullScripts.visit(title, pain, subj, prod, name, cta.desc); break;
+    case 'price': script = fullScripts.price(title, pain, subj, market, cta.desc); break;
+    case 'trend': script = fullScripts.trend(title, pain, subj, cta.desc); break;
+    default:      script = ''; break;
+  }
+
+  return { cat, title, pain, tpl, cta:cta.text, ctaDesc:cta.desc, dur:durMap[cat], hooks, script, jimeng };
+}
+
+function generateTopics() {
+  const selected = [];
+  document.querySelectorAll('.cat-tile.selected').forEach(t => selected.push(t.dataset.cat));
+  if(selected.length === 0) { alert('请至少选择一个板块！'); return; }
+
+  const btn = document.getElementById('btnGen');
+  const refresh = document.getElementById('btnRefresh');
+  btn.disabled = true; btn.textContent = '⏳ 正在生成...';
+  refresh.style.display = 'none';
+
+  setTimeout(() => {
+    const results = [];
+    const pool = [...selected, ...selected, ...selected];
+    shuffle(pool);
+    const picked = pool.slice(0,3);
+    picked.forEach(cat => results.push(generateOne(cat)));
+
+    genCount += 3;
+    document.getElementById('genCount').textContent = genCount;
+    renderResults(results);
+
+    btn.disabled = false; btn.textContent = '🎲 一键生成 3 条选题';
+    refresh.style.display = 'inline-block';
+    document.getElementById('resultArea').classList.add('show');
+    document.getElementById('resultArea').scrollIntoView({behavior:'smooth',block:'center'});
+  }, 400);
+}
+
+function renderResults(results) {
+  const cats = {qa:'知识快问快答', visit:'养殖户拜访', price:'行情价格分析', trend:'行业人士解读'};
+  const colors = {qa:'#2563eb', visit:'#16a34a', price:'#ea580c', trend:'#7c3aed'};
+  const area = document.getElementById('resultArea');
+  area.innerHTML = `
+    <h3 style="font-size:16px;margin-bottom:16px;color:#065f46;">📋 为你生成 3 条爆款选题（基于 9段式叙事 + 薛辉方法论）</h3>
+    <div class="result-grid">
+      ${results.map((r,i) => `
+        <div class="gen-card">
+          <div class="gen-card-header" style="background:${colors[r.cat]}">
+            <div class="gen-cat">板块：${cats[r.cat]}</div>
+            <div class="gen-title">${r.title}</div>
+            <div class="gen-badge">选题 #${i+1}</div>
+          </div>
+          <div class="gen-card-body">
+            <div class="gen-label">🎯 痛点</div>
+            <div class="gen-pain">${r.pain}</div>
+            <div class="gen-row">
+              <span class="tag tag-tpl">${r.tpl}</span>
+              <span class="tag tag-dur">${r.dur}</span>
+            </div>
+            <div class="gen-row">
+              ${r.hooks.map(h => `<span class="hook-chip${h.c?' core':''}">${h.c?'⭐':''}${h.t}</span>`).join('')}
+            </div>
+            <div class="gen-label">📝 短视频口播脚本（约${r.dur}）</div>
+            <div class="gen-script">${r.script.replace(/\n/g,'<br>')}</div>
+            <div class="gen-label" style="margin-top:10px;">🎨 即梦AI视频提示词</div>
+            <div class="gen-script" style="background:#fefce8;border-color:#fde68a;">${r.jimeng}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+function toggleCat(tile) {
+  tile.classList.toggle('selected');
+  const selected = document.querySelectorAll('.cat-tile.selected');
+  if(selected.length === 0) tile.classList.add('selected'); // keep at least 1
+  document.getElementById('resultArea').classList.remove('show');
+  document.getElementById('btnRefresh').style.display = 'none';
+}
+const accentColors = { tab1:'#2563eb', tab2:'#16a34a', tab3:'#ea580c', tab4:'#7c3aed' };
+
+function renderCards(tabId) {
+  const grid = document.getElementById('grid'+tabId.slice(-1));
+  if(!grid) return;
+  const items = topics[tabId];
+  const ac = accentColors[tabId];
+  const catMap = {tab1:'qa',tab2:'visit',tab3:'price',tab4:'trend'};
+  const cat = catMap[tabId];
+
+  grid.innerHTML = items.map(t => {
+    // Extract species from title
+    const speciesPool = ['草鱼','对虾','小龙虾','罗非鱼','加州鲈','鳜鱼','鲤鱼','鲫鱼','黑鱼','鮰鱼'];
+    const foundSpecies = speciesPool.find(s => t.title.includes(s)) || '鱼虾';
+    const prodType = t.type || '动保';
+    const ctaText = t.cta === '互动型' ? '你养的是什么品种？今年塘口什么情况？评论区告诉我，我帮你看看怎么调' : t.cta === '咨询型' ? '想了解具体方案的把你的塘口情况私信发我，免费帮你诊断' : t.cta === '悬念型' ? '觉得我讲得有用的话点个关注，下期讲具体的解决方案' : '评论区扣「方案」两个字，我把完整的动保方案发你';
+
+    // Generate script from template
+    let script = '';
+    if(cat==='qa'){
+      const qaAnswers = [
+        `1. 先测水确认问题根源，不要凭感觉下药\n2. 对症选用动保产品，注意用量和时机\n3. 处理后24小时复测，确认恢复正常才算完`,
+        `方法很简单：换水降浓度→用解毒剂应急→增氧机全开→补菌稳水\n关键：千万别盲目加大药量或多种药混用\n一般48小时内就能看到明显好转`,
+        `老手三步法：早上测水→中午看pH→傍晚观察鱼虾活动\n这步最关键：选对产品类型、用对时间剂量、用后持续跟踪`,
+      ];
+      const qaTips = [
+        '记住：养鱼先养水，水质好了病害自然少',
+        '一句话：预防性动保一亩花100，治疗性动保一亩花1000',
+        '口诀：早测水、勤改底、巧消毒、科学用药',
+      ];
+      script = `❓ 问：${t.title}\n\n✅ 答：${pick(qaAnswers)}\n\n💡 ${pick(qaTips)}`;
+    } else if(cat==='visit'){
+      script = `【Hook 0-3秒】今天带你看一个真实的塘口案例——为什么别人亏钱他赚钱？\n【场景 3-6秒】你看这水质、这鱼的活动量，一眼就看出来管理水平不一般。\n【Pain 6-12秒】${t.pain}\n【转折 12-16秒】后来他找到了原因——不是技术问题，是动保方案没用对。\n【Solution 16-22秒】从那时候开始，他给塘口定了一套标准流程：定期测水、按需改底、预防消毒，三个环节一个不落。\n【Demo 22-30秒】你看他现在的记录本，每条鱼塘的水质指标、用药记录、生长数据记得清清楚楚。\n【Trust 30-36秒】几年下来再也没出过大事��算下来动保投入没增加多少，但产量稳定增长。\n【CTA 36-42秒】${ctaText}\n【Closure 42-48秒】养殖赚钱不是靠运气——是靠把该做的事情做到位。`;
+    } else if(cat==='price'){
+      script = `【Hook 0-4秒】养${foundSpecies}的朋友，一分钟帮你算笔账。\n【Pain 4-10秒】${t.pain}\n【Fear 10-16秒】有人行情一差就砍动保——结果水质恶化、鱼病爆发，等到价格回暖已经没鱼可卖了。\n【算账 16-26秒】动保投入占养殖成本不到8%，但直接影响成活率和品质。成活率提5%，一亩塘多赚一千多；规格提一级，单价多卖五毛。回报率3到5倍。\n【Trust 26-33秒】很多稳赚的养殖户都有一个共同点：不管行情好坏，动保方案不缩水。\n【Price 33-38秒】行情差时靠动保保住体质躲过病害，行情好时靠动保放大收益。\n【CTA 38-44秒】${ctaText}\n【Closure 44-48秒】记住：行情控制不了，但塘里的鱼能不能活得好，你能。`;
+    } else {
+      script = `【Hook 0-4秒】今天讲一个行业趋势——${t.title}\n【Pain 4-10秒】很多养殖户还没意识到：${t.pain}。现在不关注不准备，等变化来了就晚了。\n【解读 10-18秒】养殖模式正从粗放转向精细，动保产品使用频率和精准度要求都在提高。消费者对水产品安全和品质的要求越来越高，无抗可溯源正成为准入门槛。\n【Fear 18-24秒】跟不上这些趋势的养殖户，不是被行情淘汰，是被自己的管理方式淘汰。\n【Solution 24-30秒】现在最该做的不是观望——是升级动保方案，从凭经验变成靠数据。\n【Trust 30-36秒】已经有不少头部养殖户开始用物联网监测水质、用数据指导用药时机，效果明显。\n【CTA 36-42秒】${ctaText}\n【Closure 42-48秒】趋势来了，领先半步是机会，落后一步是代价。`;
+    }
+
+    // AI prompt
+    const promptPool = {
+      qa:[`水产养殖科普画面：清澈鱼塘水面，晨光洒在水面波光粼粼。养殖户站在塘边手持水质检测仪，神情专注。镜头切换到水中鱼群活跃游动特写，水色清爽见底。随后展示动保产品使用过程：往塘里均匀泼洒，水面泛起细小气泡。画面风格：真实自然明亮清新，4K画质纪录片质感。`,`养殖知识教学场景：养殖户蹲在塘口边，用手捧起塘水仔细观察。地面摆放水质检测试剂盒pH试纸溶氧仪。特写：检测试剂滴入水样后颜色变化的瞬间。背景是广阔养殖水面，远处增氧机工作的水花。画面风格：科技感+接地气，光线柔和，色彩真实。`],
+      visit:[`水产养殖户人物纪录：养殖户微笑着站在自家塘口前，身后是广阔水面。皮肤黝黑眼神真诚。镜头跟随他巡视塘口：检查水质、记录数据、撒药操作。穿插家人帮忙的温馨画面。最后坐在塘边简易棚下面向镜头分享心得。画面风格：温暖朴实，人物面部特写有质感。`,`塘口对比实拍：分屏展示两个塘口对比——左侧水质浑浊鱼群状态不佳，右侧水质清亮鱼群活力强。依次展示检测数据对比、鱼体规格对比。最后聚焦右侧养殖户自信笑容。画面风格：数据可视化+纪实拍摄，对比感强烈。`],
+      price:[`财经分析类画面：主持人站在数据大屏前讲解行情走势，大屏实时滚动各地鱼虾塘头价。K线图供需曲线等数据可视化穿插。各地水产批发市场交易场景：商贩过磅称重装车发运。画面风格：现代商务，蓝白配色，数据可视化突出。`,`成本精算可视化：养殖户打开账本特写，密密麻麻的数字。动画将各项成本用不同颜色饼图展示。塘口实际场景对应每项成本。最后用天平动画展示投入产出平衡。画面风格：信息图风格，简洁明了。`],
+      trend:[`行业趋势解读：现代化水产养殖基地为背景，自动投喂设备、水质在线监测屏幕、工厂化循环水系统依次展示。专家面对镜头深入分析行业趋势，穿插政策文件特写、行业数据图表。最后以广阔养殖场航拍全景收尾。画面风格：大气前瞻科技感。`,`政策解读画面：红头文件政策通知特写，关键条款用动画高亮。镜头转到养殖塘口展示政策落地场景——尾水处理设施运转、动保产品规范使用、检测报告。穿插养殖户阅读通知、参加培训。画面风格：权威实用，明亮新闻色调。`]
+    };
+    const jimeng = pick(promptPool[cat] || promptPool.qa);
+
+    return `
+    <div class="topic-card" data-type="${t.type||''}" data-season="${t.season||''}" data-search="${t.title} ${t.pain} ${t.type||''} ${t.season||''} ${t.style||''}">
+      <div class="card-accent" style="background:${ac};opacity:${t.style?'0.7':'0.5'};${t.style?'height:6px;':''}"></div>
+      <div class="card-num" style="color:${ac}">${String(t.n).padStart(2,'0')}</div>
+      <div class="card-title">${t.title}</div>
+      <div class="card-pain">${t.pain}</div>
+      <div class="meta-row">
+        <span class="tag tag-tpl">${t.tpl}</span><span class="tag tag-cta">${t.cta}</span>
+        <span class="tag tag-type">${t.type}</span><span class="tag tag-dur">${t.dur}</span>
+        ${t.season?`<span class="tag tag-season">${t.season}</span>`:''}
+        ${t.style?`<span class="tag" style="background:#f0fdf4;color:#15803d;">${t.style}</span>`:''}
+      </div>
+      <div class="hook-row">${t.hooks.map(h=>`<span class="hook-chip${h.c?' core':''}">${h.c?'⭐':''}${h.t}</span>`).join('')}</div>
+      <div class="data-ref">${t.data}</div>
+      <details style="margin-top:10px;cursor:pointer;">
+        <summary style="font-size:12px;font-weight:600;color:#065f46;padding:4px 0;">📝 短视频口播脚本 + 🎨 即梦AI提示词（点击展开）</summary>
+        <div style="margin-top:8px;font-size:11px;color:#475569;background:#f8fafc;padding:10px;border-radius:8px;border:1px dashed #cbd5e1;line-height:1.5;max-height:200px;overflow-y:auto;white-space:pre-wrap;">${script}</div>
+        <div style="margin-top:8px;font-size:10px;color:#78716c;background:#fefce8;padding:8px 10px;border-radius:8px;border:1px solid #fde68a;line-height:1.5;max-height:80px;overflow-y:auto;">🎨 ${jimeng}</div>
+      </details>
+    </div>`;
+  }).join('');
+}
+
+Object.keys(topics).forEach(renderCards);
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+    btn.classList.add('active');
+    const tabId = btn.dataset.tab;
+    document.getElementById(tabId).classList.add('active');
+    const tabNum = tabId.slice(-1);
+    document.querySelectorAll(`#tab${tabNum} .filter-chip`).forEach(chip=>chip.classList.remove('active'));
+    const firstChip = document.querySelector(`#tab${tabNum} .filter-chip`);
+    if(firstChip) firstChip.classList.add('active');
+    const sb = document.getElementById('search'+tabNum); if(sb) sb.value='';
+    filterCards(tabId);
+  });
+});
+
+function filterCards(tabId) {
+  const tabNum = tabId.slice(-1);
+  const sb = document.getElementById('search'+tabNum);
+  const query = sb ? sb.value.toLowerCase() : '';
+  const grid = document.getElementById('grid'+tabNum);
+  if(!grid) return;
+  const cards = grid.querySelectorAll('.topic-card');
+  const activeChip = document.querySelector(`#tab${tabNum} .filter-chip.active`);
+  const activeType = activeChip ? activeChip.textContent : '全部';
+  let visible = 0;
+  cards.forEach(card => {
+    const st = card.dataset.search.toLowerCase();
+    const ct = card.dataset.type;
+    const ms = !query || st.includes(query);
+    const mt = activeType==='全部' || ct===activeType;
+    card.style.display = (ms&&mt) ? '' : 'none';
+    if(ms&&mt) visible++;
+  });
+  const ee = grid.querySelector('.empty-state');
+  if(ee) ee.remove();
+  if(visible===0) {
+    const e = document.createElement('div'); e.className='empty-state';
+    e.innerHTML='<div class="icon">🔍</div><p>没有匹配的选题，换个关键词试试</p>';
+    grid.appendChild(e);
+  }
+}
+
+function filterByType(chip, type, tabId) {
+  const tabNum = tabId.slice(-1);
+  document.querySelectorAll(`#tab${tabNum} .filter-chip`).forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  filterCards(tabId);
+}
+
+// ===== 留资话术工具箱 =====
+const leadScripts = {
+  lead1: [
+    {type:"both",label:"诱饵型·资料引流",text:"评论区扣「方案」，我把完整的水质管理+用药搭配方案发你。直接扣，别客气。"},
+    {type:"dy",label:"诱饵型·限时感",text:"这套动保搭配方案只在评论区发48小时。要的直接扣「搭配」，过期不补。"},
+    {type:"both",label:"诱饵型·精准标签",text:"养草鱼的扣1，养对虾的扣2，养小龙虾的扣3。我按品种发对应的动保方案，精准到你养殖的品种。"},
+    {type:"dy",label:"互动型·问题引导",text:"你塘口现在最大的问题是什么？溶氧？氨氮？鱼不吃食？评论区直接说，别绕弯子。"},
+    {type:"wx",label:"互动型·经验征集",text:"今年动保花了多少钱？效果咋样？评论区直接报数，我看看你是花多了还是省错了。"},
+    {type:"both",label:"互动型·选择题",text:"来，做个选择题：你是①预防性用药还是②出问题了才用药？评论区直接打①或②，我告诉你哪个对。"},
+    {type:"dy",label:"咨询型·诊断引导",text:"塘口出问题了别自己瞎搞。评论区直接描述情况——什么品种、多少亩、什么症状，我给你指条明路。"},
+    {type:"both",label:"悬念型·下期预告",text:"点赞过500，下期直接上完整操作流程，不带保留的。想看的现在点赞，别等。"},
+  ],
+  lead2: [
+    {type:"both",label:"自动回复·欢迎语",text:"来了。回复数字拿资料：\n1-水质管理手册\n2-动保产品搭配表\n3-塘口诊断自检表\n有问题直接说，别问在不在。"},
+    {type:"dy",label:"自动回复·关键词触发",text:"要调水方案回「调水」，要改底方法回「改底」，要消毒流程回「消毒」。回关键词，资料自动发。"},
+    {type:"both",label:"主动触达·关注后跟进",text:"关注了就别客气。塘口有水质或病害问题，直接私信我，描述品种+面积+症状，免费给你分析。"},
+    {type:"wx",label:"主动触达·价值先行",text:"我刚整理了夏季高温动保方案，要的私信回「夏季」，直接发你。不用寒暄，回关键词就行。"},
+    {type:"dy",label:"深度转化·诊断式",text:"你塘口鱼不吃食是吧？直接回我三个数：水温多少、溶氧多少、多久没改底了。报完我给你判断。"},
+    {type:"both",label:"深度转化·方案定制",text:"把塘口面积、水深、养殖密度发我，我给你出一套专属动保方案。免费，但只限今天前10个。要的直接发。"},
+  ],
+  lead3: [
+    {type:"dy",label:"简介模板·专业型",text:"水产动保技术顾问 | 500+塘口实测\n每天一条实操干货，不扯虚的\n📩 私信「诊断」免费分析塘口\n👇 评论扣「方案」直接拿资料"},
+    {type:"wx",label:"简介模板·接地气型",text:"干水产动保8年，只讲塘口能用得上的。\n关注我，少花冤枉钱。有问题直接私信。\n不加微信不讲废话，私信就能聊。"},
+    {type:"both",label:"简介模板·数据型",text:"专注水产动保 | 3000+塘口验证\n免费提供：水质分析+用药方案\n📊 私信发塘口数据，48小时内出方案\n别观望了，直接私信。资料不等人。"},
+    {type:"dy",label:"置顶视频·引导私信",text:"塘口30个最常见问题的解决方案，我全整理好了。要的直接私信「30」拿PDF。不用关注再私信这种套路，直接发。"},
+    {type:"wx",label:"置顶视频·信任建立",text:"做水产动保十多年，这个号只干一件事：告诉你动保产品怎么用最省钱、最有效。别自己瞎试了，直接问我。"},
+  ],
+  lead4: [
+    {type:"dy",label:"直播间·开场破冰",text:"来了就别走。今天不讲废话，直接讲夏季高温塘口动保方案怎么定。在听的公屏扣个「在」，我看看多少人真想学。"},
+    {type:"both",label:"直播间·互动引导",text:"塘口水温多少？直接打公屏。超过30度的注意——你的动保方案要马上调了，别等出事再找我。"},
+    {type:"dy",label:"直播间·留资引导",text:"今天讲的高温动保方案整理好了。要的公屏扣��文档」，下播统一发。只限今天，明天不补。"},
+    {type:"wx",label:"直播间·粉丝群引导",text:"想第一时间领福利、看方案的，点主页进粉丝群。群里直接问，别在外面刷评论问，我看不到。"},
+    {type:"both",label:"直播间·下播留资",text:"没领到资料的——关注、私信「直播资料」四个字，我把今天的内容打包发你。别光看，动动手指。"},
+    {type:"dy",label:"直播间·福利预告",text:"关注主播、点亮灯牌、进粉丝团——截图私信我，发你【水产动保全年用药日历】。按月告诉你用什么、怎么用。全网独一份，白嫖的别错过。"},
+  ]
+};
+
+function switchLeadTab(btn, tabId) {
+  document.querySelectorAll('.lead-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.lead-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+function copyLeadText(btn) {
+  const text = btn.parentElement.querySelector('.script-text').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+}
+
+// Render lead scripts
+// 留资动作映射
+const actionMap = {
+  '诱饵型·资料引流': '用户评论关键词 → 私信发资料 → 追问「你养什么？多少亩？」→ 引导留微信/手机号',
+  '诱饵型·限时感': '评论区扣关键词 → 私信发PDF → 附带「有问题加我微信随时问」→ 引流微信',
+  '诱饵型·精准标签': '用户按品种评论 → 分类私信发对应方案 → 引导进品种专属群 → 群内转化',
+  '互动型·问题引导': '评论区收集痛点 → 筛选高意向 → 私信「具体说说我帮你分析」→ 诊断后引导加微信',
+  '互动型·经验征集': '评论互动建信任 → 私信切入「你这个方案可能有问题，帮你看看」→ 拿数据后留微信',
+  '互动型·选择题': '用户选答案 → 私信给出专业判断 → 「加我微信，给你看完整对比」→ 留资',
+  '咨询型·诊断引导': '评论收集塘口信息 → 私信给初步诊断 → 「一两句说不清，加微信详细分析」→ 深度转化',
+  '悬念型·下期预告': '下期视频置顶评论「上期方案私信我领」→ 私信发资料 → 引导微信',
+  '自动回复·欢迎语': '用户回数字 → 自动发资料 → 24h后跟进「看了吗？有问题？」→ 自然引导微信',
+  '自动回复·关键词触发': '关键词回复 → 系统发资料 → 48h内人工跟进 → 问面积/品种 → 引导留联系方式',
+  '主动触达·关注后跟进': '关注24h内私信 → 用户回复问题 → 给分析 → 「加微信我给你出详细方案」→ 建联',
+  '主动触达·价值先行': '关注即触达 → 回关键词 → 发资料 → 追问「你塘在哪？多大？」→ 留资',
+  '深度转化·诊断式': '用户报数据 → 专业诊断 → 「这个情况要尽快处理，加微信列用药清单」→ 微信跟单',
+  '深度转化·方案定制': '用户发数据 → 出专属方案 → 方案附微信「不懂随时问」→ 长期跟进',
+  '简介模板·专业型': '用户看简介 → 私信 → 自定义回复 → 聊出需求 → 引导微信',
+  '简介模板·接地气型': '简介降低门槛 → 私信互动 → 自然引导加微信「这个微信发你更方便」',
+  '简介模板·数据型': '用户私信发数据 → 48h出方案 → 方案附微信 → 扫码加微信',
+  '置顶视频·引导私信': '看置顶 → 私信关键词 → 发PDF → PDF第2页嵌微信码+「领更多方案」→ 扫码',
+  '置顶视频·信任建立': '置顶建人设 → 用户私信 → 每次解答后附「加微信以后直接问」→ 建联',
+  '直播间·开场破冰': '公屏互动筛活跃用户 → 点对点@互动 → 引导关注亮灯牌 → 下播私信触达',
+  '直播间·互动引导': '公屏收集数据 → 筛精准用户 → 引导「现在就可私信，下播帮你分析」',
+  '直播间·留资引导': '公屏扣关键词 → 下播批量私信发文档 → 文档内嵌微信 → 引导加微信',
+  '直播间·粉丝群引导': '引导进粉丝群 → 群内发福利 → 群公告附联系方式 → 日常互动 → 私聊转化',
+  '直播间·下播留资': '用户私信关键词 → 发资料包 → 次日跟进「看了吗？」→ 引导微信',
+  '直播间·福利预告': '完成关注+灯牌+粉丝团 → 截图私信 → 发日历(日历嵌微信) → 引流微信',
+};
+const getAction = (label) => actionMap[label] || '用户互动 → 私信跟进 → 引导留微信/手机号 → 建档持续运营';
+
+Object.keys(leadScripts).forEach(key => {
+  const container = document.getElementById(key);
+  if(!container) return;
+  container.innerHTML = leadScripts[key].map(s => `
+    <div class="script-card">
+      <span class="script-type ${s.type==='dy'?'dy':s.type==='wx'?'wx':'both'}">${s.type==='dy'?'抖音':s.type==='wx'?'视频号':'通用'} · ${s.label}</span>
+      <div class="script-text">${s.text.replace(/\n/g,'<br>')}</div>
+      <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #e2e8f0;font-size:11px;color:#64748b;line-height:1.5;">
+        <span style="font-weight:600;color:#1e40af;">留资路径：</span>${getAction(s.label)}
+      </div>
+      <button class="btn-copy" onclick="copyLeadText(this)">复制</button>
+    </div>
+  `).join('');
+});
+
+// First load: auto-generate 3 topics
+setTimeout(() => { generateTopics(); }, 300);
+</script>
+
+</body>
+</html>
